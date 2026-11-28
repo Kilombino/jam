@@ -297,6 +297,15 @@
       "too_much": "Demais para um CoinJoin deste pote: envie no máximo {{max}} sats.",
       "too_much_md0": "Demais para um CoinJoin deste pote (moedas não misturadas não são juntadas): envie no máximo {{max}} sats ou consolide antes enviando as moedas para você mesmo sem CoinJoin.",
       "near_limit": "Perto do limite: com a taxa de mineração (cerca de {{fee}} sats) e as dos makers pode não caber. Até {{max}} sats é seguro."
+    },
+    "maker_liquidity": {
+      "too_big_one": "Com {{count}} maker, o maior CoinJoin possível agora é de {{max}} sats.",
+      "too_big_other": "Com {{count}} makers, o maior CoinJoin possível agora é de {{max}} sats.",
+      "split": "Divida em vários CoinJoins ({{parts}}) ou use uma Limpeza programada.",
+      "split_many_one": "Divida em {{count}} CoinJoin de até {{max}} sats ou use uma Limpeza programada.",
+      "split_many_other": "Divida em {{count}} CoinJoins de até {{max}} sats ou use uma Limpeza programada.",
+      "not_enough_makers_one": "Makers com fidelity bond no livro de ofertas agora: {{bonded}}. Não bastam para um CoinJoin com {{count}} maker.",
+      "not_enough_makers_other": "Makers com fidelity bond no livro de ofertas agora: {{bonded}}. Não bastam para um CoinJoin com {{count}} makers."
     }
   },
   "receive": {

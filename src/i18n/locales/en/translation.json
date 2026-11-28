@@ -611,6 +611,15 @@
       "too_much": "Too much for one CoinJoin from this jar: send at most {{max}} sats.",
       "too_much_md0": "Too much for one CoinJoin from this jar (unmixed coins are not combined): send at most {{max}} sats, or consolidate first by sending the coins to yourself without CoinJoin.",
       "near_limit": "Close to the limit: with the mining fee (about {{fee}} sats) and the makers' fees this may not fit. Up to {{max}} sats is safe."
+    },
+    "maker_liquidity": {
+      "too_big_one": "With {{count}} maker the largest CoinJoin right now is {{max}} sats.",
+      "too_big_other": "With {{count}} makers the largest CoinJoin right now is {{max}} sats.",
+      "split": "Split it into several CoinJoins ({{parts}}) or use a Scheduled Sweep.",
+      "split_many_one": "Split it into {{count}} CoinJoin of up to {{max}} sats or use a Scheduled Sweep.",
+      "split_many_other": "Split it into {{count}} CoinJoins of up to {{max}} sats or use a Scheduled Sweep.",
+      "not_enough_makers_one": "Makers with a fidelity bond in the orderbook right now: {{bonded}}. Not enough for a CoinJoin with {{count}} maker.",
+      "not_enough_makers_other": "Makers with a fidelity bond in the orderbook right now: {{bonded}}. Not enough for a CoinJoin with {{count}} makers."
     }
   },
   "receive": {
@@ -901,6 +910,10 @@
     "market_summary_median_abs_fee_label": "Median absolute fee",
     "market_summary_median_rel_fee": "Median relative fee: {{ value }}%",
     "market_summary_total_liquidity_label": "Total liquidity",
+    "market_summary_max_coinjoin_label": "Max CoinJoin now",
+    "market_summary_max_coinjoin_makers_one": "{{ count }} maker",
+    "market_summary_max_coinjoin_makers_other": "{{ count }} makers",
+    "market_summary_max_coinjoin_hint": "Each maker must cover the whole CoinJoin on its own, so liquidity does not add up across makers. Only makers with a fidelity bond are counted.",
     "market_summary_offer_min_size_label": "Offer size range",
     "market_summary_bonded_makers": "{{ bonded }} bonded / {{ unbonded }} unbonded makers",
     "tab_summary": "Summary",

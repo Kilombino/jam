@@ -21,6 +21,7 @@ const h = vi.hoisted(() => {
     hasOrders: true,
     orderbookIsLoading: false,
     orderbookError: false,
+    orderbookData: undefined as { offers: unknown[]; fidelitybonds: unknown[] } | undefined,
     maxCoinjoin: undefined as Record<string, unknown> | undefined,
     maxCoinjoinCalls: [] as { parameters: Record<string, unknown>; enabled: boolean }[],
   }
@@ -37,6 +38,7 @@ vi.mock('@/hooks/useQueryOrderbook', () => ({
   useQueryOrderbook: () => ({
     hasOrders: h.hasOrders,
     queryResult: {
+      data: h.orderbookData,
       isLoading: h.orderbookIsLoading,
       isError: h.orderbookError,
     },
@@ -207,6 +209,7 @@ describe('SendForm', () => {
     h.hasOrders = true
     h.orderbookIsLoading = false
     h.orderbookError = false
+    h.orderbookData = undefined
     h.maxCoinjoin = undefined
     h.maxCoinjoinCalls = []
   })
@@ -594,6 +597,59 @@ describe('SendForm', () => {
       await flushActUpdates()
       expect(h.maxCoinjoinCalls.at(-1)?.enabled).toBe(false)
       expect(screen.queryByTestId('max-coinjoin-hint')).not.toBeInTheDocument()
+    })
+  })
+  describe('JoinBlaket: each maker must cover the whole CoinJoin', () => {
+    // the form starts with 8-10 collaborators: 12 bonded makers of 1M, 1 unbonded of 900M
+    const bondedOffers = Array.from({ length: 12 }, (_, i) => ({
+      counterparty: `maker-${i}`,
+      oid: 0,
+      ordertype: 'sw0reloffer',
+      minsize: 27_300,
+      maxsize: 1_000_000,
+      fidelity_bond_value: 1_000,
+    }))
+    const unbondedOffer = {
+      counterparty: 'unbonded',
+      oid: 0,
+      ordertype: 'sw0reloffer',
+      minsize: 27_300,
+      maxsize: 900_000_000,
+      fidelity_bond_value: 0,
+    }
+
+    it('warns before sending more than the chosen makers can cover, without blocking', async () => {
+      h.orderbookData = { offers: [...bondedOffers, unbondedOffer], fidelitybonds: [] }
+      renderForm()
+      await selectJar0AndType('2500000')
+      const warning = screen.getByTestId('maker-liquidity-warning')
+      expect(warning).toHaveTextContent('send.maker_liquidity.too_big')
+      expect(warning).toHaveTextContent(`"max":"${(1_000_000).toLocaleString()}"`)
+      expect(screen.getByTestId('maker-liquidity-split')).toHaveTextContent(
+        `"parts":"${(1_000_000).toLocaleString()} + ${(1_000_000).toLocaleString()} + ${(500_000).toLocaleString()}"`,
+      )
+      expect(submitButton()).toBeEnabled()
+    })
+
+    it('does not warn when the amount fits', async () => {
+      h.orderbookData = { offers: bondedOffers, fidelitybonds: [] }
+      renderForm()
+      await selectJar0AndType('900000')
+      expect(screen.queryByTestId('maker-liquidity-warning')).not.toBeInTheDocument()
+    })
+
+    it('does not warn without an orderbook (missing, loading or failed)', async () => {
+      renderForm()
+      await selectJar0AndType('2500000')
+      expect(screen.queryByTestId('maker-liquidity-warning')).not.toBeInTheDocument()
+    })
+
+    it('does not warn when the orderbook request failed', async () => {
+      h.orderbookData = { offers: bondedOffers, fidelitybonds: [] }
+      h.orderbookError = true
+      renderForm()
+      await selectJar0AndType('2500000')
+      expect(screen.queryByTestId('maker-liquidity-warning')).not.toBeInTheDocument()
     })
   })
 })

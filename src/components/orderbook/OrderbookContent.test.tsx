@@ -112,6 +112,55 @@ describe('OrderbookContent market summary', () => {
   })
 })
 
+const bonded = (counterparty: string, oid: number, maxsize: number, minsize?: number): OrderbookOffer => ({
+  ...offer(counterparty, oid, maxsize, minsize),
+  fidelity_bond_value: 1_000,
+})
+
+const maxCoinjoinFor = (makers: number) => {
+  const cell = screen.getByTestId(`max-coinjoin-makers-${makers}`)
+  const balance = cell.querySelector('[data-testid="balance"]')
+  return balance ? Number(balance.textContent) : cell.querySelector('[data-testid="max-coinjoin-none"]')?.textContent
+}
+
+describe('OrderbookContent max CoinJoin by number of makers', () => {
+  it('shows what each maker can cover alone, next to total liquidity (25M, 25M, 50M)', async () => {
+    const totalLiquidity = await renderWithOffers([
+      bonded('maker-a', 0, 25_000_000),
+      bonded('maker-b', 0, 25_000_000),
+      bonded('maker-c', 0, 50_000_000),
+    ])
+
+    expect(totalLiquidity).toBe(100_000_000)
+    expect(screen.getByText('orderbook.market_summary_max_coinjoin_label:')).toBeInTheDocument()
+    expect(maxCoinjoinFor(1)).toBe(50_000_000)
+    expect(maxCoinjoinFor(2)).toBe(25_000_000)
+    expect(maxCoinjoinFor(3)).toBe(25_000_000)
+  })
+
+  it('leaves out makers without a fidelity bond and shows — when there are not enough', async () => {
+    const totalLiquidity = await renderWithOffers([
+      bonded('maker-a', 0, 2_000_000),
+      bonded('maker-a', 1, 9_000_000, 2_000_001),
+      offer('unbonded-big', 0, 500_000_000),
+      bonded('maker-b', 0, 3_000_000),
+    ])
+
+    expect(totalLiquidity).toBe(512_000_000)
+    expect(maxCoinjoinFor(1)).toBe(9_000_000)
+    expect(maxCoinjoinFor(2)).toBe(3_000_000)
+    expect(maxCoinjoinFor(3)).toBe('—')
+  })
+
+  it('shows — for every count when no maker has a bond', async () => {
+    await renderWithOffers([offer('maker-a', 0, 1_000_000)])
+
+    expect(maxCoinjoinFor(1)).toBe('—')
+    expect(maxCoinjoinFor(2)).toBe('—')
+    expect(maxCoinjoinFor(3)).toBe('—')
+  })
+})
+
 describe('OrderbookContent fidelity bonds', () => {
   it('shows a bond locktime as the 1st of its month, also behind UTC', async () => {
     await withTimeZone('America/New_York', async () => {

@@ -42,6 +42,7 @@ import { SliderWithInput } from '../ui/jam/SliderWithInput'
 import { Spinner } from '../ui/spinner'
 import { Switch } from '../ui/switch'
 import JarSelectorDialog from './JarSelectorDialog'
+import { MakerLiquidityWarning } from './MakerLiquidityWarning'
 import { MaxCoinjoinHint } from './MaxCoinjoinHint'
 import { SendCoinjoinPreconditionAlert } from './SendCoinjoinPreconditionAlert'
 import {
@@ -199,6 +200,7 @@ export function SendForm({
   const {
     hasOrders,
     queryResult: {
+      data: orderbookData,
       isLoading: orderbookCheckIsLoading,
       isFetching: orderbookCheckIsFetching,
       isError: orderbookCheckIsError,
@@ -287,6 +289,8 @@ export function SendForm({
   const maxCoinjoin = isCoinJoin === true && isSweep !== true ? maxCoinjoinQuery.data : undefined
   const amountAsNumber = values.amount?.amount === undefined ? undefined : Number(values.amount.amount)
   const amountTooLargeForCoinjoin = maxCoinjoinVerdict(maxCoinjoin, amountAsNumber) === 'too_much'
+  // JoinBlaket: each maker must cover the whole amount alone (warning only, see MakerLiquidityWarning)
+  const amountForMakerLiquidity = isSweep === true ? values.amount?.sweepAmount : amountAsNumber
 
   const doOnSubmit = handleSubmit(onSubmit)
 
@@ -612,6 +616,13 @@ export function SendForm({
               {errors.amount?.isSweep?.message ? <FieldError>{errors.amount.isSweep.message}</FieldError> : null}
               {maxCoinjoin && sourceJar && (
                 <MaxCoinjoinHint data={maxCoinjoin} amount={amountAsNumber} jarName={sourceJar.name} />
+              )}
+              {isCoinJoin === true && !orderbookCheckIsError && (
+                <MakerLiquidityWarning
+                  offers={orderbookData?.offers}
+                  amount={amountForMakerLiquidity}
+                  makers={values.numCollaborators}
+                />
               )}
             </Field>
           </div>

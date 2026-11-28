@@ -359,6 +359,21 @@
       "too_much": "Слишком много для одного CoinJoin из этой банки: отправьте не более {{max}} sats.",
       "too_much_md0": "Слишком много для одного CoinJoin из этой банки (несмешанные монеты не объединяются): отправьте не более {{max}} sats или сначала объедините монеты, отправив их себе без CoinJoin.",
       "near_limit": "Близко к пределу: с комиссией майнеров (около {{fee}} sats) и комиссиями мейкеров может не поместиться. До {{max}} sats — надёжно."
+    },
+    "maker_liquidity": {
+      "too_big_one": "С {{count}} мейкером самый крупный CoinJoin сейчас — {{max}} sats.",
+      "too_big_few": "С {{count}} мейкерами самый крупный CoinJoin сейчас — {{max}} sats.",
+      "too_big_many": "С {{count}} мейкерами самый крупный CoinJoin сейчас — {{max}} sats.",
+      "too_big_other": "С {{count}} мейкерами самый крупный CoinJoin сейчас — {{max}} sats.",
+      "split": "Разделите сумму на несколько CoinJoin ({{parts}}) или используйте Плановый перенос средств.",
+      "split_many_one": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
+      "split_many_few": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
+      "split_many_many": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
+      "split_many_other": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
+      "not_enough_makers_one": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкером.",
+      "not_enough_makers_few": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами.",
+      "not_enough_makers_many": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами.",
+      "not_enough_makers_other": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами."
     }
   },
   "receive": {

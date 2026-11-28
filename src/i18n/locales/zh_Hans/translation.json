@@ -337,6 +337,12 @@
       "too_much": "超出此罐子一次 CoinJoin 的上限：最多发送 {{max}} sats。",
       "too_much_md0": "超出此罐子一次 CoinJoin 的上限（未混合的币不会合并）：最多发送 {{max}} sats，或先不使用 CoinJoin 把币发给自己进行合并。",
       "near_limit": "接近上限：加上矿工费（约 {{fee}} sats）和 maker 手续费可能不够。{{max}} sats 以内是安全的。"
+    },
+    "maker_liquidity": {
+      "too_big_other": "使用 {{count}} 个 maker 时，当前最大的 CoinJoin 为 {{max}} sats。",
+      "split": "请拆分成多次 CoinJoin（{{parts}}），或使用预定扫空。",
+      "split_many_other": "请拆分成 {{count}} 次 CoinJoin，每次最多 {{max}} sats，或使用预定扫空。",
+      "not_enough_makers_other": "当前订单簿中有忠诚保证金的 maker：{{bonded}} 个。不足以进行 {{count}} 个 maker 的 CoinJoin。"
     }
   },
   "receive": {
