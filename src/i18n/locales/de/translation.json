@@ -344,8 +344,9 @@
       "split": "Teile ihn in mehrere CoinJoins auf ({{parts}}) oder nutze einen Geplanten Sweep.",
       "split_many_one": "Teile ihn in {{count}} CoinJoin bis {{max}} sats auf oder nutze einen Geplanten Sweep.",
       "split_many_other": "Teile ihn in {{count}} CoinJoins bis je {{max}} sats auf oder nutze einen Geplanten Sweep.",
-      "not_enough_makers_one": "Maker mit Fidelity Bond im Orderbuch gerade: {{bonded}}. Zu wenige für einen CoinJoin mit {{count}} Maker.",
-      "not_enough_makers_other": "Maker mit Fidelity Bond im Orderbuch gerade: {{bonded}}. Zu wenige für einen CoinJoin mit {{count}} Makern."
+      "fewer_makers_one": "Nur {{count}} Maker mit Fidelity Bond: Der CoinJoin läuft mit höchstens {{count}}.",
+      "fewer_makers_other": "Nur {{count}} Maker mit Fidelity Bond: Der CoinJoin läuft mit höchstens {{count}}.",
+      "no_bonded_makers": "Gerade keine Maker mit Fidelity Bond im Orderbuch: Der CoinJoin kann nicht stattfinden."
     }
   },
   "receive": {

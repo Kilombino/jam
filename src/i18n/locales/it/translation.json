@@ -304,8 +304,9 @@
       "split": "Dividilo in più CoinJoin ({{parts}}) o usa uno Spazzamento programmato.",
       "split_many_one": "Dividilo in {{count}} CoinJoin da massimo {{max}} sats o usa uno Spazzamento programmato.",
       "split_many_other": "Dividilo in {{count}} CoinJoin da massimo {{max}} sats o usa uno Spazzamento programmato.",
-      "not_enough_makers_one": "Maker con fidelity bond nell’orderbook al momento: {{bonded}}. Non bastano per un CoinJoin con {{count}} maker.",
-      "not_enough_makers_other": "Maker con fidelity bond nell’orderbook al momento: {{bonded}}. Non bastano per un CoinJoin con {{count}} maker."
+      "fewer_makers_one": "C’è solo {{count}} maker con fidelity bond: il CoinJoin userà al massimo {{count}} maker.",
+      "fewer_makers_other": "Ci sono solo {{count}} maker con fidelity bond: il CoinJoin userà al massimo {{count}} maker.",
+      "no_bonded_makers": "Nessun maker con fidelity bond nell’orderbook al momento: il CoinJoin non si potrà fare."
     }
   },
   "receive": {

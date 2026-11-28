@@ -215,8 +215,20 @@ describe('SendForm: maker liquidity warning with the real orderbook query', () =
     await typeAmount('50000')
 
     const warning = await screen.findByTestId('maker-liquidity-warning')
-    expect(warning).toHaveTextContent('send.maker_liquidity.not_enough_makers')
-    expect(warning).toHaveTextContent('"bonded":4')
+    expect(warning).toHaveTextContent('send.maker_liquidity.fewer_makers {"count":4}')
+    expect(warning).not.toHaveTextContent('send.maker_liquidity.too_big')
+  })
+
+  it('with 20,000,000 sats also says what 4 makers can fill, with the default collaborators untouched', async () => {
+    h.orderbookResponses = [realOrderbook]
+    renderForm()
+    await typeAmount('20000000')
+
+    const warning = await screen.findByTestId('maker-liquidity-warning')
+    expect(warning).toHaveTextContent('send.maker_liquidity.fewer_makers {"count":4}')
+    expect(warning).toHaveTextContent(
+      `send.maker_liquidity.too_big {"count":4,"max":"${(12_767_615).toLocaleString()}"}`,
+    )
   })
 
   it('still warns when the first orderbook request failed (jmwalletd 502 while the watcher starts)', async () => {
@@ -225,7 +237,7 @@ describe('SendForm: maker liquidity warning with the real orderbook query', () =
     await typeAmount('50000')
 
     const warning = await screen.findByTestId('maker-liquidity-warning', {}, { timeout: 3_000 })
-    expect(warning).toHaveTextContent('"bonded":4')
+    expect(warning).toHaveTextContent('send.maker_liquidity.fewer_makers {"count":4}')
     expect(h.orderbookCalls).toBeGreaterThanOrEqual(2)
   })
 })
