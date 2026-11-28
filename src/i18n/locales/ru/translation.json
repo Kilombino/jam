@@ -370,10 +370,11 @@
       "split_many_few": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
       "split_many_many": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
       "split_many_other": "Разделите сумму на {{count}} CoinJoin до {{max}} sats или используйте Плановый перенос средств.",
-      "not_enough_makers_one": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкером.",
-      "not_enough_makers_few": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами.",
-      "not_enough_makers_many": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами.",
-      "not_enough_makers_other": "Мейкеров с fidelity bond в книге ордеров сейчас: {{bonded}}. Недостаточно для CoinJoin с {{count}} мейкерами."
+      "fewer_makers_one": "Есть только {{count}} мейкер с fidelity bond: в CoinJoin будет не больше {{count}}.",
+      "fewer_makers_few": "Есть только {{count}} мейкера с fidelity bond: в CoinJoin будет не больше {{count}}.",
+      "fewer_makers_many": "Есть только {{count}} мейкеров с fidelity bond: в CoinJoin будет не больше {{count}}.",
+      "fewer_makers_other": "Есть только {{count}} мейкера с fidelity bond: в CoinJoin будет не больше {{count}}.",
+      "no_bonded_makers": "Сейчас в книге ордеров нет мейкеров с fidelity bond: CoinJoin не получится."
     }
   },
   "receive": {

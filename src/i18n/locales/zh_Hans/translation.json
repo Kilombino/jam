@@ -342,7 +342,8 @@
       "too_big_other": "使用 {{count}} 个 maker 时，当前最大的 CoinJoin 为 {{max}} sats。",
       "split": "请拆分成多次 CoinJoin（{{parts}}），或使用预定扫空。",
       "split_many_other": "请拆分成 {{count}} 次 CoinJoin，每次最多 {{max}} sats，或使用预定扫空。",
-      "not_enough_makers_other": "当前订单簿中有忠诚保证金的 maker：{{bonded}} 个。不足以进行 {{count}} 个 maker 的 CoinJoin。"
+      "fewer_makers_other": "只有 {{count}} 个有忠诚保证金的 maker：CoinJoin 最多使用 {{count}} 个。",
+      "no_bonded_makers": "当前订单簿中没有有忠诚保证金的 maker：CoinJoin 无法进行。"
     }
   },
   "receive": {

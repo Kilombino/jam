@@ -60,11 +60,58 @@ describe('MakerLiquidityWarning', () => {
     expect(screen.getByTestId('maker-liquidity-warning')).toHaveTextContent(`"max":"${sats(50_000_000)}"`)
   })
 
-  it('warns when there are fewer bonded makers than collaborators', () => {
+  it('with fewer bonded makers than collaborators, says the CoinJoin uses at most that many', () => {
     render(<MakerLiquidityWarning offers={offers} amount={1_000} makers={4} />)
-    expect(screen.getByTestId('maker-liquidity-warning')).toHaveTextContent(
-      'send.maker_liquidity.not_enough_makers {"count":4,"bonded":3}',
+    expect(screen.getByTestId('maker-liquidity-fewer')).toHaveTextContent(
+      'send.maker_liquidity.fewer_makers {"count":3}',
     )
+    expect(screen.queryByTestId('maker-liquidity-split')).not.toBeInTheDocument()
+  })
+
+  it('uses the singular count with a single bonded maker', () => {
+    render(<MakerLiquidityWarning offers={[offer('only', 25_000_000)]} amount={1_000} makers={3} />)
+    expect(screen.getByTestId('maker-liquidity-fewer')).toHaveTextContent(
+      'send.maker_liquidity.fewer_makers {"count":1}',
+    )
+  })
+
+  it('warns that the CoinJoin cannot be done without bonded makers', () => {
+    render(
+      <MakerLiquidityWarning
+        offers={[offer('a', 25_000_000, 0), offer('b', 50_000_000, 0)]}
+        amount={1_000}
+        makers={1}
+      />,
+    )
+    expect(screen.getByTestId('maker-liquidity-warning')).toHaveTextContent('send.maker_liquidity.no_bonded_makers')
+    expect(screen.queryByTestId('maker-liquidity-fewer')).not.toBeInTheDocument()
+  })
+
+  describe('the real 28 Nov 2026 orderbook (4 bonded makers), 10 collaborators', () => {
+    const realOffers = [
+      offer('J5862dfYXc', 38_836_440, 2_308_489),
+      offer('J59HWFpyLj', 14_785_856, 656_535),
+      offer('J52fTDn5cz', 20_068_298, 89_862),
+      offer('J52NSFSiAJ', 12_767_615, 19_553),
+    ]
+
+    it('50,000 sats fits: only the "at most 4 makers" line', () => {
+      render(<MakerLiquidityWarning offers={realOffers} amount={50_000} makers={10} />)
+      const warning = screen.getByTestId('maker-liquidity-warning')
+      expect(screen.getByTestId('maker-liquidity-fewer')).toHaveTextContent('{"count":4}')
+      expect(warning).not.toHaveTextContent('send.maker_liquidity.too_big')
+      expect(screen.queryByTestId('maker-liquidity-split')).not.toBeInTheDocument()
+    })
+
+    it('20,000,000 sats does not fit 4 makers: also too_big and the split for 4', () => {
+      render(<MakerLiquidityWarning offers={realOffers} amount={20_000_000} makers={10} />)
+      const warning = screen.getByTestId('maker-liquidity-warning')
+      expect(screen.getByTestId('maker-liquidity-fewer')).toHaveTextContent('{"count":4}')
+      expect(warning).toHaveTextContent(`send.maker_liquidity.too_big {"count":4,"max":"${sats(12_767_615)}"}`)
+      expect(screen.getByTestId('maker-liquidity-split')).toHaveTextContent(
+        `"parts":"${sats(12_767_615)} + ${sats(7_232_385)}"`,
+      )
+    })
   })
 
   it('shows nothing without an orderbook', () => {

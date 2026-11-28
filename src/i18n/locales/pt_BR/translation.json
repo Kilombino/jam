@@ -304,8 +304,9 @@
       "split": "Divida em vários CoinJoins ({{parts}}) ou use uma Limpeza programada.",
       "split_many_one": "Divida em {{count}} CoinJoin de até {{max}} sats ou use uma Limpeza programada.",
       "split_many_other": "Divida em {{count}} CoinJoins de até {{max}} sats ou use uma Limpeza programada.",
-      "not_enough_makers_one": "Makers com fidelity bond no livro de ofertas agora: {{bonded}}. Não bastam para um CoinJoin com {{count}} maker.",
-      "not_enough_makers_other": "Makers com fidelity bond no livro de ofertas agora: {{bonded}}. Não bastam para um CoinJoin com {{count}} makers."
+      "fewer_makers_one": "Só há {{count}} maker com fidelity bond: o CoinJoin usará no máximo {{count}}.",
+      "fewer_makers_other": "Só há {{count}} makers com fidelity bond: o CoinJoin usará no máximo {{count}}.",
+      "no_bonded_makers": "Não há makers com fidelity bond no livro de ofertas agora: o CoinJoin não poderá ser feito."
     }
   },
   "receive": {

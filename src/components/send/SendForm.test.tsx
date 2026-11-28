@@ -644,12 +644,19 @@ describe('SendForm', () => {
       expect(screen.queryByTestId('maker-liquidity-warning')).not.toBeInTheDocument()
     })
 
-    it('does not warn when the orderbook request failed', async () => {
-      h.orderbookData = { offers: bondedOffers, fidelitybonds: [] }
+    it('does not warn when the orderbook request failed and there is no orderbook yet', async () => {
       h.orderbookError = true
       renderForm()
       await selectJar0AndType('2500000')
       expect(screen.queryByTestId('maker-liquidity-warning')).not.toBeInTheDocument()
+    })
+
+    it('keeps warning from the last orderbook when a later refresh failed', async () => {
+      h.orderbookData = { offers: bondedOffers, fidelitybonds: [] }
+      h.orderbookError = true
+      renderForm()
+      await selectJar0AndType('2500000')
+      expect(screen.getByTestId('maker-liquidity-warning')).toBeInTheDocument()
     })
   })
 })

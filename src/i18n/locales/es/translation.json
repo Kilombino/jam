@@ -625,8 +625,9 @@
       "split": "Divídelo en varios CoinJoins ({{parts}}) o usa un Vaciado programado.",
       "split_many_one": "Divídelo en {{count}} CoinJoin de hasta {{max}} sats o usa un Vaciado programado.",
       "split_many_other": "Divídelo en {{count}} CoinJoins de hasta {{max}} sats o usa un Vaciado programado.",
-      "not_enough_makers_one": "Makers con bono de fidelidad en el libro de órdenes ahora mismo: {{bonded}}. No bastan para un CoinJoin con {{count}} maker.",
-      "not_enough_makers_other": "Makers con bono de fidelidad en el libro de órdenes ahora mismo: {{bonded}}. No bastan para un CoinJoin con {{count}} makers."
+      "fewer_makers_one": "Solo hay {{count}} maker con bono de fidelidad: el CoinJoin se hará con {{count}} como mucho.",
+      "fewer_makers_other": "Solo hay {{count}} makers con bono de fidelidad: el CoinJoin se hará con {{count}} como mucho.",
+      "no_bonded_makers": "No hay makers con bono de fidelidad en el libro de órdenes ahora mismo: el CoinJoin no podrá hacerse."
     }
   },
   "receive": {
