@@ -618,6 +618,15 @@
       "too_much": "Demasiado para un CoinJoin desde este bote: envía como mucho {{max}} sats.",
       "too_much_md0": "Demasiado para un CoinJoin desde este bote (no se juntan monedas sin mezclar): envía como mucho {{max}} sats o junta antes las monedas enviándotelas a ti mismo sin CoinJoin.",
       "near_limit": "Cerca del límite: con la comisión de minería (unos {{fee}} sats) y las de los makers puede no caber. Hasta {{max}} sats va seguro."
+    },
+    "maker_liquidity": {
+      "too_big_one": "Con {{count}} maker, el CoinJoin más grande ahora mismo es de {{max}} sats.",
+      "too_big_other": "Con {{count}} makers, el CoinJoin más grande ahora mismo es de {{max}} sats.",
+      "split": "Divídelo en varios CoinJoins ({{parts}}) o usa un Vaciado programado.",
+      "split_many_one": "Divídelo en {{count}} CoinJoin de hasta {{max}} sats o usa un Vaciado programado.",
+      "split_many_other": "Divídelo en {{count}} CoinJoins de hasta {{max}} sats o usa un Vaciado programado.",
+      "not_enough_makers_one": "Makers con bono de fidelidad en el libro de órdenes ahora mismo: {{bonded}}. No bastan para un CoinJoin con {{count}} maker.",
+      "not_enough_makers_other": "Makers con bono de fidelidad en el libro de órdenes ahora mismo: {{bonded}}. No bastan para un CoinJoin con {{count}} makers."
     }
   },
   "receive": {
@@ -919,6 +928,10 @@
     "market_summary_median_abs_fee_label": "Mediana de comisión absoluta",
     "market_summary_median_rel_fee": "Mediana de comisión relativa: {{ value }}%",
     "market_summary_total_liquidity_label": "Liquidez total",
+    "market_summary_max_coinjoin_label": "CoinJoin máximo ahora",
+    "market_summary_max_coinjoin_makers_one": "{{ count }} maker",
+    "market_summary_max_coinjoin_makers_other": "{{ count }} makers",
+    "market_summary_max_coinjoin_hint": "Cada maker tiene que cubrir él solo todo el CoinJoin, así que la liquidez de varios makers no se suma. Solo cuentan los makers con bono de fidelidad.",
     "market_summary_offer_min_size_label": "Rango de tamaño de las ofertas",
     "market_summary_bonded_makers": "{{ bonded }} makers con bono / {{ unbonded }} sin bono",
     "tab_summary": "Resumen",

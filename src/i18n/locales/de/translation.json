@@ -337,6 +337,15 @@
       "too_much": "Zu viel für einen CoinJoin aus diesem Glas: sende höchstens {{max}} sats.",
       "too_much_md0": "Zu viel für einen CoinJoin aus diesem Glas (ungemischte Münzen werden nicht kombiniert): sende höchstens {{max}} sats oder konsolidiere zuerst, indem du die Münzen ohne CoinJoin an dich selbst sendest.",
       "near_limit": "Nahe am Limit: mit der Mining-Gebühr (etwa {{fee}} sats) und den Maker-Gebühren passt es eventuell nicht. Bis {{max}} sats ist sicher."
+    },
+    "maker_liquidity": {
+      "too_big_one": "Mit {{count}} Maker ist der größte CoinJoin gerade {{max}} sats.",
+      "too_big_other": "Mit {{count}} Makern ist der größte CoinJoin gerade {{max}} sats.",
+      "split": "Teile ihn in mehrere CoinJoins auf ({{parts}}) oder nutze einen Geplanten Sweep.",
+      "split_many_one": "Teile ihn in {{count}} CoinJoin bis {{max}} sats auf oder nutze einen Geplanten Sweep.",
+      "split_many_other": "Teile ihn in {{count}} CoinJoins bis je {{max}} sats auf oder nutze einen Geplanten Sweep.",
+      "not_enough_makers_one": "Maker mit Fidelity Bond im Orderbuch gerade: {{bonded}}. Zu wenige für einen CoinJoin mit {{count}} Maker.",
+      "not_enough_makers_other": "Maker mit Fidelity Bond im Orderbuch gerade: {{bonded}}. Zu wenige für einen CoinJoin mit {{count}} Makern."
     }
   },
   "receive": {

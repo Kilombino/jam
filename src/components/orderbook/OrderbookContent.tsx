@@ -18,6 +18,7 @@ import { useRawJmSession } from '@/context/JamSessionInfoContext'
 import * as OrderbookApi from '@/lib/api/orderbook'
 import type { OrderbookOffer, OrderbookFidelityBond } from '@/lib/api/orderbook'
 import * as fb from '@/lib/fidelityBondUtils'
+import { maxCoinjoinForMakers, type MakerOfferRange } from '@/lib/makerLiquidity'
 import { withQueryDelay } from '@/lib/queryClient'
 import {
   cn,
@@ -96,6 +97,8 @@ const offerToTableEntry = (
     },
   }
 }
+
+const MAX_COINJOIN_MAKER_COUNTS = [1, 2, 3] as const
 
 interface OrderbookContentProps {
   className?: string
@@ -199,7 +202,15 @@ export const OrderbookContent = ({ enabled, className }: OrderbookContentProps) 
 
     const counterpartyMaxSizes = new Map<string, number>()
     const counterpartyBonds = new Map<string, number>()
+    const offerRanges: MakerOfferRange[] = []
     for (const { original: offer } of rows) {
+      offerRanges.push({
+        counterparty: offer.counterparty,
+        minsize: Number(offer.minimumSize),
+        maxsize: Number(offer.maximumSize),
+        bondValue: offer.bondValue.value,
+      })
+
       if (offer.type.isAbsolute) {
         absoluteOfferFees.push(offer.fee.value)
       } else if (offer.type.isRelative) {
@@ -233,6 +244,11 @@ export const OrderbookContent = ({ enabled, className }: OrderbookContentProps) 
       medianAbsFee: median(absoluteOfferFees),
       medianRelFee: median(relativeOfferFees),
       totalLiquidity,
+      // JoinBlaket: each maker must cover the whole CoinJoin alone (bonded makers only)
+      maxCoinjoinByMakers: MAX_COINJOIN_MAKER_COUNTS.map((makers) => ({
+        makers,
+        max: maxCoinjoinForMakers(offerRanges, makers),
+      })),
       minOfferSize: minOfferSize === Number.POSITIVE_INFINITY ? 0 : minOfferSize,
       maxOfferSize,
       bondedMakers,
@@ -306,6 +322,28 @@ export const OrderbookContent = ({ enabled, className }: OrderbookContentProps) 
                       showBalance={true}
                       enableVisibilityToggle={false}
                     />
+                  </p>
+                  <p
+                    className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5"
+                    data-testid="market-summary-max-coinjoin"
+                    title={t('orderbook.market_summary_max_coinjoin_hint')}
+                  >
+                    <span>{t('orderbook.market_summary_max_coinjoin_label')}:</span>
+                    {marketSummary.maxCoinjoinByMakers.map(({ makers, max }, index) => (
+                      <span
+                        key={makers}
+                        className="inline-flex items-center gap-x-1"
+                        data-testid={`max-coinjoin-makers-${makers}`}
+                      >
+                        <span>{t('orderbook.market_summary_max_coinjoin_makers', { count: makers })}</span>
+                        {max === undefined ? (
+                          <span data-testid="max-coinjoin-none">—</span>
+                        ) : (
+                          <Balance valueString={String(max)} showBalance={true} enableVisibilityToggle={false} />
+                        )}
+                        {index < marketSummary.maxCoinjoinByMakers.length - 1 && <span aria-hidden="true">·</span>}
+                      </span>
+                    ))}
                   </p>
                   <p className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
                     <span>{t('orderbook.market_summary_offer_min_size_label')}:</span>
