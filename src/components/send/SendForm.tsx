@@ -57,6 +57,11 @@ import { txFeeRequestValue } from './collaborativeSend'
 import { estimateMaxCollaboratorFee } from './feeEstimate'
 import type { SendFormValues } from './types'
 
+// JoinBlaket: keep the orderbook behind the maker liquidity warning fresh (see useQueryOrderbook below)
+const ORDERBOOK_RETRIES = 2
+const ORDERBOOK_RETRY_INTERVAL = 15_000
+const ORDERBOOK_REFRESH_INTERVAL = 60_000
+
 type AddressFromJarSelectorDialog = Omit<ComponentProps<typeof JarSelectorDialog>, 'onConfirm'> & {
   walletFileName: WalletFileName
   onError: (error: unknown) => void
@@ -206,7 +211,18 @@ export function SendForm({
       isError: orderbookCheckIsError,
       refetch: orderbookRefetch,
     },
-  } = useQueryOrderbook()
+  } = useQueryOrderbook({
+    // JoinBlaket: the maker liquidity warning needs the orderbook, so one failed request
+    // (e.g. jmwalletd answering 502 while the orderbook watcher is still starting) must
+    // not leave a collaborative send without it until the page is reloaded.
+    retry: ORDERBOOK_RETRIES,
+    refetchInterval: (query) =>
+      isCoinJoin !== true
+        ? false
+        : query.state.data === undefined || query.state.status === 'error'
+          ? ORDERBOOK_RETRY_INTERVAL
+          : ORDERBOOK_REFRESH_INTERVAL,
+  })
 
   const destinationAddressInfo = useMemo(() => {
     try {
@@ -617,7 +633,7 @@ export function SendForm({
               {maxCoinjoin && sourceJar && (
                 <MaxCoinjoinHint data={maxCoinjoin} amount={amountAsNumber} jarName={sourceJar.name} />
               )}
-              {isCoinJoin === true && !orderbookCheckIsError && (
+              {isCoinJoin === true && (
                 <MakerLiquidityWarning
                   offers={orderbookData?.offers}
                   amount={amountForMakerLiquidity}
