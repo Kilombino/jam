@@ -694,6 +694,10 @@
     "auto_resume_label": "Reanudar Earn automáticamente tras un reinicio",
     "auto_resume_description": "Si Earn está activo, vuelve a arrancar solo tras un reinicio o una actualización, en cuanto desbloquees la cartera. Detener lo apaga. Tu contraseña no se guarda nunca.",
     "auto_resume_error": "No se ha podido leer este ajuste.",
+    "md0_merge_label": "Permitir juntar depósitos del bote 0 (Apricot) en un CoinJoin",
+    "md0_merge_warning": "Activado, tu oferta puede usar todo Apricot, pero un CoinJoin grande puede juntar varios de tus depósitos en una misma transacción, y cualquiera podrá ver que son del mismo dueño. Lo más seguro es pasar antes los depósitos a otros botes con CoinJoins (vaciar).",
+    "md0_merge_limit_hint": "Por la regla de privacidad del bote 0, tu oferta llega a <used/>, aunque Apricot tiene <total/>.",
+    "md0_merge_applies_on_restart": "Se aplica al reiniciar Ganar (detenlo y vuelve a iniciarlo para aplicarlo ya).",
     "button_show_report": "Ver informe de ganancias",
     "precondition": {
       "title": "No se cumplen los requisitos para Ganar",

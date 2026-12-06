@@ -687,6 +687,10 @@
     "auto_resume_label": "Resume Earn automatically after a restart",
     "auto_resume_description": "If Earn is on, it starts again by itself after a restart or an update, once you unlock the wallet. Stop turns it off. Your password is never stored.",
     "auto_resume_error": "Could not read this setting.",
+    "md0_merge_label": "Allow combining jar 0 (Apricot) deposits in one CoinJoin",
+    "md0_merge_warning": "When on, your offer can use all of Apricot, but a large CoinJoin may combine several of your deposits in one transaction, and anyone can then see they belong to the same owner. The safer way is to move deposits to other jars with CoinJoins first (sweep).",
+    "md0_merge_limit_hint": "Because of the jar 0 privacy rule, your offer goes up to <used/>, while Apricot holds <total/>.",
+    "md0_merge_applies_on_restart": "This applies when Earn starts again (stop and start it to apply it now).",
     "button_show_report": "Show earnings report",
     "precondition": {
       "title": "Earn preconditions are not fulfilled",

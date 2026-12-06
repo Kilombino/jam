@@ -36,6 +36,7 @@ import { Spinner } from '../ui/spinner'
 import { CreateFidelityBondDialog } from './CreateFidelityBondDialog'
 import { EarnAutoResumeSwitch } from './EarnAutoResumeSwitch'
 import { EarnForm, type EarnFormValues } from './EarnForm'
+import { EarnMd0MergeSwitch } from './EarnMd0MergeSwitch'
 import { NonFrozenFidelityBondsAlert, NoSpendableBalanceAlert, UnconfirmedBalanceAlert } from './EarnPreconditionAlerts'
 import { FidelityBondCard } from './FidelityBondCard'
 import { MoveToJarDialog } from './MoveToJarDialog'
@@ -362,6 +363,8 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
 
       {/* xbt: Earn comes back after a restart (switch kept by jmwalletd); usable stopped or running. */}
       <EarnAutoResumeSwitch />
+      {/* xbt: let the maker combine jar 0 deposits (maker.allow_mixdepth_zero_merge), off by default. */}
+      <EarnMd0MergeSwitch makerRunning={makerRunning} />
 
       {/* Earn Form */}
       <Card
