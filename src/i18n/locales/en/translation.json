@@ -684,6 +684,9 @@
     "modal_stop_text": "Your offer will be withdrawn from the market and you will stop earning fees until you start Earn again.",
     "modal_stop_confirm": "Stop Earn",
     "alert_auto_resumed": "Earn was turned back on automatically after a restart. Press Stop if you do not want to offer your sats.",
+    "auto_resume_label": "Resume Earn automatically after a restart",
+    "auto_resume_description": "If Earn is on, it starts again by itself after a restart or an update, once you unlock the wallet. Stop turns it off. Your password is never stored.",
+    "auto_resume_error": "Could not read this setting.",
     "button_show_report": "Show earnings report",
     "precondition": {
       "title": "Earn preconditions are not fulfilled",

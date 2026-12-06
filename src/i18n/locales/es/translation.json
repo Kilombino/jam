@@ -691,6 +691,9 @@
     "modal_stop_text": "Tu oferta se retirará del mercado y dejarás de ganar comisiones hasta que vuelvas a activar Ganar.",
     "modal_stop_confirm": "Detener Ganar",
     "alert_auto_resumed": "Ganar se ha vuelto a activar solo tras un reinicio. Pulsa Detener si no quieres ofrecer tus sats.",
+    "auto_resume_label": "Reanudar Earn automáticamente tras un reinicio",
+    "auto_resume_description": "Si Earn está activo, vuelve a arrancar solo tras un reinicio o una actualización, en cuanto desbloquees la cartera. Detener lo apaga. Tu contraseña no se guarda nunca.",
+    "auto_resume_error": "No se ha podido leer este ajuste.",
     "button_show_report": "Ver informe de ganancias",
     "precondition": {
       "title": "No se cumplen los requisitos para Ganar",

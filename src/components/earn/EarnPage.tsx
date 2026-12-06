@@ -34,6 +34,7 @@ import type { WalletFileName } from '@/lib/utils'
 import { useDeveloperMode, useExpertFeatureEnabled } from '@/store/jamSettingsStore'
 import { Spinner } from '../ui/spinner'
 import { CreateFidelityBondDialog } from './CreateFidelityBondDialog'
+import { EarnAutoResumeSwitch } from './EarnAutoResumeSwitch'
 import { EarnForm, type EarnFormValues } from './EarnForm'
 import { NonFrozenFidelityBondsAlert, NoSpendableBalanceAlert, UnconfirmedBalanceAlert } from './EarnPreconditionAlerts'
 import { FidelityBondCard } from './FidelityBondCard'
@@ -358,6 +359,9 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
           </Button>
         </OfferCard>
       )}
+
+      {/* xbt: Earn comes back after a restart (switch kept by jmwalletd); usable stopped or running. */}
+      <EarnAutoResumeSwitch />
 
       {/* Earn Form */}
       <Card

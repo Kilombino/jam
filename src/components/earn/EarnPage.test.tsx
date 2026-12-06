@@ -245,6 +245,10 @@ vi.mock('./RenewBondDialog', () => ({
   RenewBondDialog: ({ open }: { open: boolean }) => <div>renew-bond-dialog:{String(open)}</div>,
 }))
 
+vi.mock('./EarnAutoResumeSwitch', () => ({
+  EarnAutoResumeSwitch: () => <div>earn-auto-resume-switch</div>,
+}))
+
 vi.mock('./StopEarnConfirmDialog', () => ({
   StopEarnConfirmDialog: ({ open, onConfirm }: { open: boolean; onConfirm: () => Promise<void> }) =>
     open ? <button onClick={() => void onConfirm()}>confirm-stop-earn</button> : null,
@@ -443,6 +447,16 @@ describe('EarnPage', () => {
     render(<EarnPage walletFileName="wallet.jmdat" />)
 
     expect(screen.getByText('earn.alert_auto_resumed')).toBeInTheDocument()
+  })
+
+  it('shows the auto-resume switch whether the maker is stopped or running', () => {
+    const { unmount } = render(<EarnPage walletFileName="wallet.jmdat" />)
+    expect(screen.getByText('earn-auto-resume-switch')).toBeInTheDocument()
+    unmount()
+
+    setSession({ maker_running: true, offer_list: [{ cjfee: '250', minsize: '5000', ordertype: 'sw0absoffer' }] })
+    render(<EarnPage walletFileName="wallet.jmdat" />)
+    expect(screen.getByText('earn-auto-resume-switch')).toBeInTheDocument()
   })
 
   it('does not mention an automatic start for a maker started by hand', () => {
