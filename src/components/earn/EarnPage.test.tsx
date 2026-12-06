@@ -245,6 +245,11 @@ vi.mock('./RenewBondDialog', () => ({
   RenewBondDialog: ({ open }: { open: boolean }) => <div>renew-bond-dialog:{String(open)}</div>,
 }))
 
+vi.mock('./StopEarnConfirmDialog', () => ({
+  StopEarnConfirmDialog: ({ open, onConfirm }: { open: boolean; onConfirm: () => Promise<void> }) =>
+    open ? <button onClick={() => void onConfirm()}>confirm-stop-earn</button> : null,
+}))
+
 vi.mock('./report/EarnReportOverlay', () => ({
   EarnReportOverlay: ({ open }: { open: boolean }) => <div>earn-report:{String(open)}</div>,
 }))
@@ -409,8 +414,43 @@ describe('EarnPage', () => {
     expect(screen.getByText('submit-earn')).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'earn.button_stop' }))
+    // xbt: Stop asks first; nothing is stopped until confirmed.
+    expect(mocks.stopMakerRefetch).not.toHaveBeenCalled()
+    await user.click(screen.getByText('confirm-stop-earn'))
     expect(mocks.stopMakerRefetch).toHaveBeenCalledWith({ throwOnError: true })
     expect(mocks.scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('keeps Stop reachable while the maker has no offer yet', async () => {
+    const user = userEvent.setup()
+    setSession({ maker_running: true, offer_list: null })
+
+    render(<EarnPage walletFileName="wallet.jmdat" />)
+
+    expect(screen.getByText('earn.alert_loading_offer')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'earn.button_stop' }))
+    await user.click(screen.getByText('confirm-stop-earn'))
+    expect(mocks.stopMakerRefetch).toHaveBeenCalledWith({ throwOnError: true })
+  })
+
+  it('says when Earn was turned back on after a restart', () => {
+    setSession({
+      maker_running: true,
+      offer_list: [{ cjfee: '250', minsize: '5000', ordertype: 'sw0absoffer' }],
+      maker_auto_resumed: true,
+    })
+
+    render(<EarnPage walletFileName="wallet.jmdat" />)
+
+    expect(screen.getByText('earn.alert_auto_resumed')).toBeInTheDocument()
+  })
+
+  it('does not mention an automatic start for a maker started by hand', () => {
+    setSession({ maker_running: true, offer_list: [{ cjfee: '250', minsize: '5000', ordertype: 'sw0absoffer' }] })
+
+    render(<EarnPage walletFileName="wallet.jmdat" />)
+
+    expect(screen.queryByText('earn.alert_auto_resumed')).not.toBeInTheDocument()
   })
 
   it('shows the current offer and fidelity bond from the local orderbook', () => {
@@ -720,6 +760,7 @@ describe('EarnPage', () => {
     expect(screen.getByRole('button', { name: 'earn.button_stop' })).toBeEnabled()
 
     await user.click(screen.getByRole('button', { name: 'earn.button_stop' }))
+    await user.click(screen.getByText('confirm-stop-earn'))
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalled())
   })
 

@@ -687,6 +687,10 @@
     "button_stop": "Detener",
     "text_starting": "Iniciando",
     "text_stopping": "Deteniendo",
+    "modal_stop_title": "¿Detener Ganar?",
+    "modal_stop_text": "Tu oferta se retirará del mercado y dejarás de ganar comisiones hasta que vuelvas a activar Ganar.",
+    "modal_stop_confirm": "Detener Ganar",
+    "alert_auto_resumed": "Ganar se ha vuelto a activar solo tras un reinicio. Pulsa Detener si no quieres ofrecer tus sats.",
     "button_show_report": "Ver informe de ganancias",
     "precondition": {
       "title": "No se cumplen los requisitos para Ganar",

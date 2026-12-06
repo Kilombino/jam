@@ -680,6 +680,10 @@
     "button_stop": "Stop",
     "text_starting": "Starting",
     "text_stopping": "Stopping",
+    "modal_stop_title": "Stop Earn?",
+    "modal_stop_text": "Your offer will be withdrawn from the market and you will stop earning fees until you start Earn again.",
+    "modal_stop_confirm": "Stop Earn",
+    "alert_auto_resumed": "Earn was turned back on automatically after a restart. Press Stop if you do not want to offer your sats.",
     "button_show_report": "Show earnings report",
     "precondition": {
       "title": "Earn preconditions are not fulfilled",

@@ -40,6 +40,7 @@ import { FidelityBondCard } from './FidelityBondCard'
 import { MoveToJarDialog } from './MoveToJarDialog'
 import { OfferCard } from './OfferCard'
 import { RenewBondDialog } from './RenewBondDialog'
+import { StopEarnConfirmDialog } from './StopEarnConfirmDialog'
 import { EarnReportOverlay } from './report/EarnReportOverlay'
 
 const toStartMakerRequest = (values: EarnFormValues): StartMakerRequest => {
@@ -81,6 +82,9 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
   const enableCustomEarnFeeValues = useExpertFeatureEnabled('custom-earn-fee-values')
   const { enabled: isDeveloperMode } = useDeveloperMode()
   const makerRunning = jmSession?.maker_running === true
+  // xbt: jmwalletd started Earn again by itself after a restart (it was on and nobody pressed Stop).
+  const makerAutoResumed =
+    makerRunning && (jmSession as { maker_auto_resumed?: boolean } | undefined)?.maker_auto_resumed === true
 
   const walletInfo = useJamWalletInfoContext()
   const feeConfigValidation = useFeeConfigValidation({ walletFileName })
@@ -97,6 +101,7 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
   const [showEarnReport, setShowEarnReport] = useState(false)
 
   const [showFeeConfigDialog, setShowFeeConfigDialog] = useState(false)
+  const [showStopConfirmDialog, setShowStopConfirmDialog] = useState(false)
 
   const isCurrentOfferAvailable = jmSession?.offer_list && jmSession.offer_list.length > 0
   const currentOffer = jmSession?.offer_list?.[0]
@@ -274,6 +279,12 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
           <AlertTitle>{t('earn.alert_running')}</AlertTitle>
         </Alert>
       )}
+      {makerAutoResumed && !isWaitingMakerStop && (
+        <Alert variant="default" className="my-2">
+          <InfoIcon />
+          <AlertDescription>{t('earn.alert_auto_resumed')}</AlertDescription>
+        </Alert>
+      )}
       {isWaitingMakerStart && (
         <Alert variant="default" className="motion-safe:animate-in blur-in my-2">
           <Spinner className="motion-reduce:hidden" />
@@ -291,6 +302,12 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
           <Spinner className="motion-reduce:hidden" />
           <AlertTitle>{t('earn.alert_loading_offer')}</AlertTitle>
         </Alert>
+      )}
+      {/* xbt: while the maker starts (or waits to retry after a failure) there is no offer card yet; keep Stop reachable. */}
+      {waitingForOfferUpdate && !isWaitingMakerStop && (
+        <Button type="button" variant="outline" onClick={() => setShowStopConfirmDialog(true)} className="w-full">
+          {t('earn.button_stop')}
+        </Button>
       )}
 
       {!isWaitingMakerStart && !isWaitingMakerStop && !jmSession.maker_running && earnPreconditionWarning && (
@@ -323,7 +340,13 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
           orderbookOffer={currentOrderbookOffer}
           fidelityBond={currentOrderbookFidelityBond}
         >
-          <Button type="button" onClick={() => void onStop()} className="w-full" size="lg">
+          <Button
+            type="button"
+            onClick={() => setShowStopConfirmDialog(true)}
+            disabled={isWaitingMakerStop}
+            className="w-full"
+            size="lg"
+          >
             {isWaitingMakerStop ? (
               <>
                 <Spinner className="motion-reduce:hidden" />
@@ -478,6 +501,8 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
         open={showFeeConfigDialog}
         onOpenChange={setShowFeeConfigDialog}
       />
+
+      <StopEarnConfirmDialog open={showStopConfirmDialog} onOpenChange={setShowStopConfirmDialog} onConfirm={onStop} />
 
       {/* Create Fidelity Bond Dialog */}
       <CreateFidelityBondDialog
