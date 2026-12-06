@@ -81,6 +81,22 @@ describe('tags', () => {
       ])
     })
 
+    it('should not repeat a label that equals the address status', () => {
+      expect(
+        utxoTags(
+          { address: 'bcrt1address', label: 'cj-out' } as Utxo,
+          { bcrt1address: { status: 'cj-out' } } as unknown as AddressSummary,
+          t,
+        ),
+      ).toStrictEqual([
+        {
+          displayValue: 'cj-out',
+          value: 'cj-out',
+          variant: 'cj-out',
+        },
+      ])
+    })
+
     it('should not apply status styling to free-form labels', () => {
       expect(utxoTags({ address: 'bcrt1address', label: 'deposit' } as Utxo, {}, t)).toStrictEqual([
         {

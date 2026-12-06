@@ -112,7 +112,9 @@ export const utxoTags = (utxo: Utxo, addressSummary: AddressSummary, t: TFunctio
 
   __statusTags.forEach((it) => tags.push(it))
 
-  if (utxo.label) {
+  // The backend can label a UTXO with the same value as its address status (e.g. `cj-out`
+  // once it has rebuilt the labels from history): show that value only once.
+  if (utxo.label && !tags.some((it) => it.value === utxo.label)) {
     const isJmLabel = utxo.label.startsWith('jm:')
     tags.push({
       value: utxo.label,
