@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => ({
   orderbookError: null as Error | null,
   takerStatus: undefined as Record<string, unknown> | undefined,
   takerStatusCalls: [] as { attemptKey?: number; enabled: boolean }[],
+  submitValues: undefined as SendFormValues | undefined,
 }))
 
 vi.mock('@/hooks/useTakerOutcome', () => ({
@@ -275,6 +276,14 @@ vi.mock('./SendForm', () => ({
       >
         submit-coinjoin
       </button>
+      <button
+        onClick={() => {
+          onSourceJarChange?.(0)
+          if (mocks.submitValues) onSubmit(mocks.submitValues)
+        }}
+      >
+        submit-values
+      </button>
     </div>
   ),
 }))
@@ -338,6 +347,11 @@ const collaborativeValues = {
   walletFileName: 'wallet.jmdat',
 }
 
+const sweepValues = (sweepUtxos: string[]): SendFormValues => ({
+  ...directValues,
+  amount: { amount: undefined, isSweep: true, sweepAmount: 27_000, sweepUtxos },
+})
+
 describe('SendPage', () => {
   beforeEach(() => {
     mocks.clearCurrentPaymentAttempt.mockReset()
@@ -374,6 +388,8 @@ describe('SendPage', () => {
     mocks.orderbookIsLoading = false
     mocks.orderbookError = null
     mocks.jmSessionPresent = true
+    mocks.submitValues = undefined
+    jars[0].utxos = [utxo]
     jmTxStore.getState().clear()
   })
 
@@ -407,6 +423,40 @@ describe('SendPage', () => {
     expect(mocks.toastSuccess).toHaveBeenCalledWith('send.alert_direct_payment_success_title')
     expect(screen.getByText(/send.alert_payment_successful/u)).toBeInTheDocument()
     expect(mocks.scrollIntoView).toHaveBeenCalled()
+  })
+
+  describe('JoinBlaket: sweep with coins frozen after "Sweep" was clicked', () => {
+    const frozenUtxo = { ...utxo, utxo: 'frozen-tx:1', value: 7_000, frozen: true } as unknown as Utxo
+    it('never sends a pinned coin that is frozen by now', async () => {
+      const user = userEvent.setup()
+      // select -> freeze some -> sweep pinned before the freeze landed
+      jars[0].utxos = [utxo, frozenUtxo]
+      mocks.submitValues = sweepValues(['source-tx:0', 'frozen-tx:1'])
+
+      render(<SendPage walletFileName="wallet.jmdat" />)
+      await user.click(screen.getByText('submit-values'))
+      await user.click(screen.getByText('confirm-payment'))
+      await flushActUpdates()
+
+      expect(mocks.directSend).not.toHaveBeenCalled()
+      expect(mocks.toastError).toHaveBeenCalledWith('send.confirm_send_modal.text_coins_changed:{"count":1}')
+    })
+
+    it('sends exactly the pinned unfrozen coins', async () => {
+      const user = userEvent.setup()
+      mocks.directSend.mockResolvedValue({ txinfo: { inputs: [], outputs: [], txid: 'txid-sweep' } })
+      jars[0].utxos = [utxo, frozenUtxo]
+      mocks.submitValues = sweepValues(['source-tx:0'])
+
+      render(<SendPage walletFileName="wallet.jmdat" />)
+      await user.click(screen.getByText('submit-values'))
+      await user.click(screen.getByText('confirm-payment'))
+
+      await waitFor(() => expect(mocks.directSend).toHaveBeenCalled())
+      const request = (mocks.directSend.mock.calls[0] as [{ body: { input_utxos?: string[]; amount_sats: number } }])[0]
+      expect(request.body.input_utxos).toEqual(['source-tx:0'])
+      expect(request.body.amount_sats).toBe(0)
+    })
   })
 
   it('opens fee config instead of starting CoinJoin when max fees are missing', async () => {

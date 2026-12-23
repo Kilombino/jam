@@ -21,7 +21,7 @@ import { parseBip21Uri, type Bip21ParseResult } from '@/lib/bip21'
 import type { JamFeeConfigValues } from '@/lib/feeConfig'
 import * as fb from '@/lib/fidelityBondUtils'
 import { maxCoinjoinVerdict } from '@/lib/takerOutcome'
-import { cn, delayedPromise, factorToPercentage, type WalletFileName } from '@/lib/utils'
+import { cn, delayedPromise, factorToPercentage, formatSats, type WalletFileName } from '@/lib/utils'
 import type { BitcoinAddress, JarIndex } from '@/types/global'
 import { DevBadge } from '../dev/DevBadge'
 import { buildSweepPreconditionSummary } from '../sweep/preconditions'
@@ -57,6 +57,7 @@ import {
 import { TxFeeForm } from './TxFeeForm'
 import { isMd0MergeOptIn, txFeeRequestValue } from './collaborativeSend'
 import { estimateMaxCollaboratorFee } from './feeEstimate'
+import { sweepSelection } from './sweep'
 import type { SendFormValues } from './types'
 
 // JoinBlaket: keep the orderbook behind the maker liquidity warning fresh (see useQueryOrderbook below)
@@ -107,13 +108,6 @@ const AddressFromJarSelectorDialog = ({
     />
   )
 }
-
-// Same "available" definition as `toBalanceSummary`: not frozen and not a
-// timelocked fidelity bond. Captured at the moment "Sweep" is clicked so the
-// exact utxos can be pinned via `input_utxos`, instead of the backend
-// re-deriving "everything unfrozen in the mixdepth" at broadcast time.
-const availableUtxosForSweep = (jar: Jar | undefined) =>
-  (jar?.utxos ?? []).filter((utxo) => !utxo.frozen && !fb.utxo.isLocked(utxo)).map((utxo) => utxo.utxo)
 
 const FieldPrefixSatSymbol = (
   <SatSymbol
@@ -183,6 +177,7 @@ export function SendForm({
     // force type (see https://github.com/react-hook-form/resolvers/issues/807)
     resolver: yupResolver(schema) as Resolver<SendFormValues, unknown, SendFormValues>,
   })
+  const { getValues } = sendFormMethods
   const { errors, isValid, isSubmitting } = useMemo(
     () => ({
       errors: formState.errors,
@@ -267,6 +262,28 @@ export function SendForm({
     return jars.find((it) => it.jarIndex === destinationJarIndex)
   }, [jars, destinationJarIndex])
 
+  // JoinBlaket: what "Sweep" spends right now, i.e. every unfrozen coin of the
+  // source jar that is not a fidelity bond. While sweeping, the pinned amount and
+  // coins follow it: freezing or unfreezing coins (Select UTXOs, jar details) or a
+  // new transaction updates them, so they never include a coin frozen since.
+  const currentSweep = useMemo(() => sweepSelection(sourceJar), [sourceJar])
+  const currentSweepKey = currentSweep.ids.join(',')
+  useEffect(() => {
+    if (isSweep !== true) return
+    if (currentSweepKey === '') {
+      setValue('amount.isSweep', false, { shouldValidate: true })
+      setValue('amount.sweepAmount', undefined, { shouldValidate: true })
+      setValue('amount.sweepUtxos', undefined, { shouldValidate: true })
+      return
+    }
+    if (getValues('amount.sweepUtxos')?.join(',') !== currentSweepKey) {
+      setValue('amount.sweepUtxos', currentSweepKey.split(','), { shouldValidate: true })
+    }
+    if (getValues('amount.sweepAmount') !== currentSweep.amount) {
+      setValue('amount.sweepAmount', currentSweep.amount, { shouldValidate: true })
+    }
+  }, [isSweep, currentSweepKey, currentSweep.amount, getValues, setValue])
+
   const coinjoinPreconditionSummary = useMemo(() => {
     if (!sourceJar) return undefined
     return buildSweepPreconditionSummary(sourceJar.utxos, {
@@ -278,10 +295,10 @@ export function SendForm({
 
   const amountForFeeEstimate = useMemo(() => {
     if (values.amount?.isSweep === true) {
-      return sourceJar?.balanceSummary.calculatedAvailableBalanceInSats
+      return currentSweep.amount
     }
     return values.amount?.amount
-  }, [sourceJar, values.amount?.amount, values.amount?.isSweep])
+  }, [currentSweep.amount, values.amount?.amount, values.amount?.isSweep])
 
   const estimatedMaxCollaboratorFee = useMemo(() => {
     if (!isCoinJoin || values.numCollaborators === undefined || amountForFeeEstimate === undefined) {
@@ -642,18 +659,11 @@ export function SendForm({
                   variant="outline"
                   size="lg"
                   className="shrink-0"
-                  disabled={
-                    disabled ||
-                    sourceJar === undefined ||
-                    sourceJar.balanceSummary.calculatedAvailableBalanceInSats <= 0 ||
-                    isSweep === true
-                  }
+                  disabled={disabled || sourceJar === undefined || currentSweep.ids.length === 0 || isSweep === true}
                   onClick={() => {
                     setValue('amount.isSweep', true, { shouldValidate: true })
-                    setValue('amount.sweepAmount', sourceJar?.balanceSummary.calculatedAvailableBalanceInSats, {
-                      shouldValidate: true,
-                    })
-                    setValue('amount.sweepUtxos', availableUtxosForSweep(sourceJar), { shouldValidate: true })
+                    setValue('amount.sweepAmount', currentSweep.amount, { shouldValidate: true })
+                    setValue('amount.sweepUtxos', currentSweep.ids, { shouldValidate: true })
                     setValue('amount.amount', undefined, { shouldValidate: true })
                   }}
                 >
@@ -707,6 +717,14 @@ export function SendForm({
               ) : null}
               {errors.amount?.sweepUtxos?.message ? <FieldError>{errors.amount.sweepUtxos.message}</FieldError> : null}
               {errors.amount?.isSweep?.message ? <FieldError>{errors.amount.isSweep.message}</FieldError> : null}
+              {sourceJar !== undefined && currentSweep.frozenCount > 0 && (
+                <FieldDescription data-testid="frozen-coins-hint">
+                  {t('send.text_frozen_coins_hint', {
+                    count: currentSweep.frozenCount,
+                    amount: formatSats(currentSweep.frozenAmount),
+                  })}
+                </FieldDescription>
+              )}
               {maxCoinjoin && sourceJar && (
                 <MaxCoinjoinHint data={maxCoinjoin} amount={amountAsNumber} jarName={sourceJar.name} />
               )}

@@ -256,7 +256,15 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} sats/vByte",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} sats/vByte",
       "text_miner_fee_in_targeted_blocks_one": "Stima per alta priorità (blocco successivo)",
-      "text_miner_fee_in_targeted_blocks_other": "Utilizzo della stima per l'inclusione nei prossimi {{ count }} blocchi"
+      "text_miner_fee_in_targeted_blocks_other": "Utilizzo della stima per l'inclusione nei prossimi {{ count }} blocchi",
+      "label_coins_spent_one": "Moneta spesa",
+      "label_coins_spent_many": "Monete spese ({{ count }})",
+      "label_coins_spent_other": "Monete spese ({{ count }})",
+      "text_coins_spent_hint": "Vengono spese esattamente queste monete del barattolo (gli input). Il destinatario sopra riceve l'importo meno la commissione di mining.",
+      "text_coin_not_spendable": "congelata: non spendibile",
+      "text_coins_changed_one": "{{count}} di queste monete è stata congelata o spesa nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
+      "text_coins_changed_many": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
+      "text_coins_changed_other": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere."
     },
     "confirm_abort_modal": {
       "title": "Interrompi pagamento",
@@ -315,7 +323,16 @@
       "fewer_makers_one": "C’è solo {{count}} maker con fidelity bond: il CoinJoin userà al massimo {{count}} maker.",
       "fewer_makers_other": "Ci sono solo {{count}} maker con fidelity bond: il CoinJoin userà al massimo {{count}} maker.",
       "no_bonded_makers": "Nessun maker con fidelity bond nell’orderbook al momento: il CoinJoin non si potrà fare."
-    }
+    },
+    "text_frozen_coins_hint_one": "{{count}} moneta congelata di questo barattolo ({{amount}} sats) non viene spesa e resta congelata dopo l'invio. Per spenderla, scongelala in «Select UTXOs» o nei dettagli del barattolo.",
+    "text_frozen_coins_hint_many": "{{count}} monete congelate di questo barattolo ({{amount}} sats) non vengono spese e restano congelate dopo l'invio. Per spenderle, scongelale in «Select UTXOs» o nei dettagli del barattolo.",
+    "text_frozen_coins_hint_other": "{{count}} monete congelate di questo barattolo ({{amount}} sats) non vengono spese e restano congelate dopo l'invio. Per spenderle, scongelale in «Select UTXOs» o nei dettagli del barattolo.",
+    "toast_coin_selection_applied_one": "Selezione applicata: {{count}} moneta selezionata. Le altre monete di questo barattolo ({{frozen}}) sono congelate e non verranno spese.",
+    "toast_coin_selection_applied_many": "Selezione applicata: {{count}} monete selezionate. Le altre monete di questo barattolo ({{frozen}}) sono congelate e non verranno spese.",
+    "toast_coin_selection_applied_other": "Selezione applicata: {{count}} monete selezionate. Le altre monete di questo barattolo ({{frozen}}) sono congelate e non verranno spese.",
+    "toast_coin_selection_applied_all_one": "Selezione applicata: la moneta di questo barattolo si può spendere; nessuna è congelata.",
+    "toast_coin_selection_applied_all_many": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata.",
+    "toast_coin_selection_applied_all_other": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata."
   },
   "receive": {
     "title": "Ricevi",

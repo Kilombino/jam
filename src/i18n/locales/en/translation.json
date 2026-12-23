@@ -566,7 +566,13 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} sats/vByte",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} sats/vByte",
       "text_miner_fee_in_targeted_blocks_one": "High priority estimate (next block)",
-      "text_miner_fee_in_targeted_blocks_other": "Using estimate for inclusion in next {{ count }} blocks"
+      "text_miner_fee_in_targeted_blocks_other": "Using estimate for inclusion in next {{ count }} blocks",
+      "label_coins_spent_one": "Coin spent",
+      "label_coins_spent_other": "Coins spent ({{ count }})",
+      "text_coins_spent_hint": "Exactly these coins of the jar are spent (the inputs). The recipient above gets the amount minus the mining fee.",
+      "text_coin_not_spendable": "frozen: not spendable",
+      "text_coins_changed_one": "{{count}} of these coins was frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend.",
+      "text_coins_changed_other": "{{count}} of these coins were frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend."
     },
     "confirm_abort_modal": {
       "title": "Abort payment",
@@ -628,7 +634,13 @@
       "fewer_makers_one": "Only {{count}} maker with a fidelity bond: the CoinJoin will use {{count}} at most.",
       "fewer_makers_other": "Only {{count}} makers with a fidelity bond: the CoinJoin will use {{count}} at most.",
       "no_bonded_makers": "No makers with a fidelity bond in the orderbook right now: the CoinJoin cannot be done."
-    }
+    },
+    "text_frozen_coins_hint_one": "{{count}} frozen coin of this jar ({{amount}} sats) is not spent and stays frozen after sending. To spend it, unfreeze it in “Select UTXOs” or in the jar's details.",
+    "text_frozen_coins_hint_other": "{{count}} frozen coins of this jar ({{amount}} sats) are not spent and stay frozen after sending. To spend them, unfreeze them in “Select UTXOs” or in the jar's details.",
+    "toast_coin_selection_applied_one": "Coin selection applied: {{count}} coin selected. The other coins of this jar ({{frozen}}) are frozen and won't be spent.",
+    "toast_coin_selection_applied_other": "Coin selection applied: {{count}} coins selected. The other coins of this jar ({{frozen}}) are frozen and won't be spent.",
+    "toast_coin_selection_applied_all_one": "Coin selection applied: the coin of this jar can be spent; none is frozen.",
+    "toast_coin_selection_applied_all_other": "Coin selection applied: all {{count}} coins of this jar can be spent; none is frozen."
   },
   "receive": {
     "title": "Receive",

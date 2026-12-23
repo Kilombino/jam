@@ -296,7 +296,11 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} 聰/字節",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} 聰/字節",
       "text_miner_fee_in_targeted_blocks_one": "高優先級估計（下一個區塊）",
-      "text_miner_fee_in_targeted_blocks_other": "正在使用置入第{{ count }}個區塊的估計"
+      "text_miner_fee_in_targeted_blocks_other": "正在使用置入第{{ count }}個區塊的估計",
+      "label_coins_spent_other": "花費的幣（{{ count }}）",
+      "text_coins_spent_hint": "正好花費罐子裡的這些幣（輸入）。上面的收款人收到金額減去礦工費。",
+      "text_coin_not_spendable": "已凍結：不能花費",
+      "text_coins_changed_other": "其中 {{count}} 枚幣在此期間被凍結或花掉了，所以這筆付款不能按顯示的內容發送。請關閉此對話框：金額現在跟隨你可以花費的幣。"
     },
     "confirm_abort_modal": {
       "title": "終止付款",
@@ -352,7 +356,10 @@
       "split_many_other": "請拆分成 {{count}} 次 CoinJoin，每次最多 {{max}} sats，或使用預定掃空。",
       "fewer_makers_other": "只有 {{count}} 個有忠誠保證金的 maker：CoinJoin 最多使用 {{count}} 個。",
       "no_bonded_makers": "目前訂單簿中沒有有忠誠保證金的 maker：CoinJoin 無法進行。"
-    }
+    },
+    "text_frozen_coins_hint_other": "這個罐子裡有 {{count}} 枚凍結的幣（{{amount}} sats）不會被花費，發送後仍保持凍結。要花費它們，請在「Select UTXOs」或罐子詳情中解凍。",
+    "toast_coin_selection_applied_other": "已套用幣選擇：選中 {{count}} 枚幣。這個罐子裡的其他幣（{{frozen}}）已凍結，不會被花費。",
+    "toast_coin_selection_applied_all_other": "已套用幣選擇：這個罐子裡的全部 {{count}} 枚幣都可以花費，沒有凍結的幣。"
   },
   "receive": {
     "title": "接收",

@@ -296,7 +296,13 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} sats/vByte",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} sats/vByte",
       "text_miner_fee_in_targeted_blocks_one": "Schätzung für hohe Priorität (nächster Block)",
-      "text_miner_fee_in_targeted_blocks_other": "Schätzung für Bestätigung in den nächsten {{ count }} Blocken"
+      "text_miner_fee_in_targeted_blocks_other": "Schätzung für Bestätigung in den nächsten {{ count }} Blocken",
+      "label_coins_spent_one": "Ausgegebener Coin",
+      "label_coins_spent_other": "Ausgegebene Coins ({{ count }})",
+      "text_coins_spent_hint": "Genau diese Coins des Glases werden ausgegeben (die Inputs). Der Empfänger oben erhält den Betrag abzüglich der Mining-Gebühr.",
+      "text_coin_not_spendable": "eingefroren: nicht ausgebbar",
+      "text_coins_changed_one": "{{count}} dieser Coins wurde inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
+      "text_coins_changed_other": "{{count}} dieser Coins wurden inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst."
     },
     "confirm_abort_modal": {
       "title": "Zahlung abbrechen",
@@ -355,7 +361,13 @@
       "fewer_makers_one": "Nur {{count}} Maker mit Fidelity Bond: Der CoinJoin läuft mit höchstens {{count}}.",
       "fewer_makers_other": "Nur {{count}} Maker mit Fidelity Bond: Der CoinJoin läuft mit höchstens {{count}}.",
       "no_bonded_makers": "Gerade keine Maker mit Fidelity Bond im Orderbuch: Der CoinJoin kann nicht stattfinden."
-    }
+    },
+    "text_frozen_coins_hint_one": "{{count}} eingefrorener Coin dieses Glases ({{amount}} sats) wird nicht ausgegeben und bleibt nach dem Senden eingefroren. Um ihn auszugeben, taue ihn unter „Select UTXOs“ oder in den Details des Glases auf.",
+    "text_frozen_coins_hint_other": "{{count}} eingefrorene Coins dieses Glases ({{amount}} sats) werden nicht ausgegeben und bleiben nach dem Senden eingefroren. Um sie auszugeben, taue sie unter „Select UTXOs“ oder in den Details des Glases auf.",
+    "toast_coin_selection_applied_one": "Auswahl übernommen: {{count}} Coin ausgewählt. Die übrigen Coins dieses Glases ({{frozen}}) sind eingefroren und werden nicht ausgegeben.",
+    "toast_coin_selection_applied_other": "Auswahl übernommen: {{count}} Coins ausgewählt. Die übrigen Coins dieses Glases ({{frozen}}) sind eingefroren und werden nicht ausgegeben.",
+    "toast_coin_selection_applied_all_one": "Auswahl übernommen: Der Coin dieses Glases kann ausgegeben werden; keiner ist eingefroren.",
+    "toast_coin_selection_applied_all_other": "Auswahl übernommen: Alle {{count}} Coins dieses Glases können ausgegeben werden; keiner ist eingefroren."
   },
   "receive": {
     "title": "Empfangen",

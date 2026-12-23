@@ -48,7 +48,12 @@ import PaymentConfirmDialog from './PaymentConfirmDialog'
 import { SendForm } from './SendForm'
 import { ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL, isDestinationInSourceJar } from './SendForm.schema'
 import { UtxoSelectionDialog } from './UtxoSelectionDialog'
-import { buildCollaborativeSendRequest, buildNonCollaborativeSendRequest } from './collaborativeSend'
+import {
+  buildCollaborativeSendRequest,
+  buildNonCollaborativeSendRequest,
+  md0MergeInputUtxos,
+} from './collaborativeSend'
+import { unspendableSweepUtxos } from './sweep'
 import type { SendFormValues } from './types'
 
 interface SimpleAlert {
@@ -353,6 +358,16 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
   })
 
   const onPaymentValuesConfirmed = async (data: SendFormValues) => {
+    // JoinBlaket: never send a pinned coin that is frozen (or gone) by now: the
+    // engine would refuse it ("Input UTXO … is frozen"). The form re-pins the
+    // sweep as soon as the jar changes, so this only guards a change that lands
+    // while the confirmation is open.
+    const pinned = data.amount.isSweep === true ? data.amount.sweepUtxos : md0MergeInputUtxos(data)
+    const unspendable = unspendableSweepUtxos(sourceJar, pinned)
+    if (unspendable.length > 0) {
+      toast.error(t('send.confirm_send_modal.text_coins_changed', { count: unspendable.length }))
+      return
+    }
     setShowPaymentConfirmDialog(false)
     setSendFromValuesAwaitingConfirmation(undefined)
 

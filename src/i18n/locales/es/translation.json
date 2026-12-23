@@ -570,7 +570,15 @@
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} sats/vByte",
       "text_miner_fee_in_targeted_blocks_one": "Estimación de prioridad alta (próximo bloque)",
       "text_miner_fee_in_targeted_blocks_other": "Estimación para entrar en los próximos {{ count }} bloques",
-      "text_miner_fee_in_targeted_blocks_many": "Estimación para entrar en los próximos {{ count }} bloques"
+      "text_miner_fee_in_targeted_blocks_many": "Estimación para entrar en los próximos {{ count }} bloques",
+      "label_coins_spent_one": "Moneda que se gasta",
+      "label_coins_spent_many": "Monedas que se gastan ({{ count }})",
+      "label_coins_spent_other": "Monedas que se gastan ({{ count }})",
+      "text_coins_spent_hint": "Se gastan exactamente estas monedas del bote (las entradas). El destinatario de arriba recibe el importe menos la comisión de minado.",
+      "text_coin_not_spendable": "congelada: no se puede gastar",
+      "text_coins_changed_one": "{{count}} de estas monedas se ha congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
+      "text_coins_changed_many": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
+      "text_coins_changed_other": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar."
     },
     "confirm_abort_modal": {
       "title": "Abortar pago",
@@ -635,7 +643,16 @@
       "fewer_makers_one": "Solo hay {{count}} maker con bono de fidelidad: el CoinJoin se hará con {{count}} como mucho.",
       "fewer_makers_other": "Solo hay {{count}} makers con bono de fidelidad: el CoinJoin se hará con {{count}} como mucho.",
       "no_bonded_makers": "No hay makers con bono de fidelidad en el libro de órdenes ahora mismo: el CoinJoin no podrá hacerse."
-    }
+    },
+    "text_frozen_coins_hint_one": "{{count}} moneda congelada de este bote ({{amount}} sats) no se gasta y sigue congelada después del envío. Para gastarla, descongélala en «Elegir UTXOs» o en los detalles del bote.",
+    "text_frozen_coins_hint_many": "{{count}} monedas congeladas de este bote ({{amount}} sats) no se gastan y siguen congeladas después del envío. Para gastarlas, descongélalas en «Elegir UTXOs» o en los detalles del bote.",
+    "text_frozen_coins_hint_other": "{{count}} monedas congeladas de este bote ({{amount}} sats) no se gastan y siguen congeladas después del envío. Para gastarlas, descongélalas en «Elegir UTXOs» o en los detalles del bote.",
+    "toast_coin_selection_applied_one": "Selección aplicada: {{count}} moneda seleccionada. Las demás monedas de este bote ({{frozen}}) quedan congeladas y no se gastarán.",
+    "toast_coin_selection_applied_many": "Selección aplicada: {{count}} monedas seleccionadas. Las demás monedas de este bote ({{frozen}}) quedan congeladas y no se gastarán.",
+    "toast_coin_selection_applied_other": "Selección aplicada: {{count}} monedas seleccionadas. Las demás monedas de este bote ({{frozen}}) quedan congeladas y no se gastarán.",
+    "toast_coin_selection_applied_all_one": "Selección aplicada: la moneda de este bote se puede gastar; no hay ninguna congelada.",
+    "toast_coin_selection_applied_all_many": "Selección aplicada: las {{count}} monedas de este bote se pueden gastar; no hay ninguna congelada.",
+    "toast_coin_selection_applied_all_other": "Selección aplicada: las {{count}} monedas de este bote se pueden gastar; no hay ninguna congelada."
   },
   "receive": {
     "title": "Recibir",

@@ -256,7 +256,15 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} sats/vByte",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} sats/vByte",
       "text_miner_fee_in_targeted_blocks_one": "Estimativa de alta prioridade (próximo bloco)",
-      "text_miner_fee_in_targeted_blocks_other": "Usando estimativa para inclusão nos próximos {{ count }} blocos"
+      "text_miner_fee_in_targeted_blocks_other": "Usando estimativa para inclusão nos próximos {{ count }} blocos",
+      "label_coins_spent_one": "Moeda gasta",
+      "label_coins_spent_many": "Moedas gastas ({{ count }})",
+      "label_coins_spent_other": "Moedas gastas ({{ count }})",
+      "text_coins_spent_hint": "São gastas exatamente estas moedas do pote (as entradas). O destinatário acima recebe o valor menos a taxa de mineração.",
+      "text_coin_not_spendable": "congelada: não pode ser gasta",
+      "text_coins_changed_one": "{{count}} destas moedas foi congelada ou gasta nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
+      "text_coins_changed_many": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
+      "text_coins_changed_other": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar."
     },
     "confirm_abort_modal": {
       "title": "Cancelar pagamento",
@@ -315,7 +323,16 @@
       "fewer_makers_one": "Só há {{count}} maker com fidelity bond: o CoinJoin usará no máximo {{count}}.",
       "fewer_makers_other": "Só há {{count}} makers com fidelity bond: o CoinJoin usará no máximo {{count}}.",
       "no_bonded_makers": "Não há makers com fidelity bond no livro de ofertas agora: o CoinJoin não poderá ser feito."
-    }
+    },
+    "text_frozen_coins_hint_one": "{{count}} moeda congelada deste pote ({{amount}} sats) não é gasta e continua congelada depois do envio. Para gastá-la, descongele-a em “Select UTXOs” ou nos detalhes do pote.",
+    "text_frozen_coins_hint_many": "{{count}} moedas congeladas deste pote ({{amount}} sats) não são gastas e continuam congeladas depois do envio. Para gastá-las, descongele-as em “Select UTXOs” ou nos detalhes do pote.",
+    "text_frozen_coins_hint_other": "{{count}} moedas congeladas deste pote ({{amount}} sats) não são gastas e continuam congeladas depois do envio. Para gastá-las, descongele-as em “Select UTXOs” ou nos detalhes do pote.",
+    "toast_coin_selection_applied_one": "Seleção aplicada: {{count}} moeda selecionada. As outras moedas deste pote ({{frozen}}) ficam congeladas e não serão gastas.",
+    "toast_coin_selection_applied_many": "Seleção aplicada: {{count}} moedas selecionadas. As outras moedas deste pote ({{frozen}}) ficam congeladas e não serão gastas.",
+    "toast_coin_selection_applied_other": "Seleção aplicada: {{count}} moedas selecionadas. As outras moedas deste pote ({{frozen}}) ficam congeladas e não serão gastas.",
+    "toast_coin_selection_applied_all_one": "Seleção aplicada: a moeda deste pote pode ser gasta; nenhuma está congelada.",
+    "toast_coin_selection_applied_all_many": "Seleção aplicada: todas as {{count}} moedas deste pote podem ser gastas; nenhuma está congelada.",
+    "toast_coin_selection_applied_all_other": "Seleção aplicada: todas as {{count}} moedas deste pote podem ser gastas; nenhuma está congelada."
   },
   "receive": {
     "title": "Receber",

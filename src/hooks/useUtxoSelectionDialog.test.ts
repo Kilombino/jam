@@ -28,7 +28,10 @@ vi.mock('@tanstack/react-query', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, values?: { count?: number }) => (values?.count === undefined ? key : `${key}:${values.count}`),
+    t: (key: string, values?: { count?: number; frozen?: number }) =>
+      values?.count === undefined
+        ? key
+        : `${key}:${values.count}${values.frozen === undefined ? '' : `/${values.frozen}`}`,
   }),
 }))
 
@@ -166,8 +169,10 @@ describe('useUtxoSelectionDialog', () => {
       path: { walletname: 'wallet.jmdat' },
       body: { 'utxo-string': 'a:1', freeze: false },
     })
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('jar_details.utxo_list.toast_freeze_success:2')
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('jar_details.utxo_list.toast_unfreeze_success:1')
+    // one toast: 2 coins (address a) selected, the other 2 of the jar frozen
+    expect(mocks.toastSuccess).toHaveBeenCalledOnce()
+    expect(mocks.toastSuccess).toHaveBeenCalledWith('send.toast_coin_selection_applied:2/2')
+    expect(mocks.toastSuccess).not.toHaveBeenCalledWith(expect.stringContaining('toast_freeze_success'))
     expect(mocks.walletInfoRefetch).toHaveBeenCalledOnce()
     await waitFor(() => expect(result.current.dialogProps.open).toBe(false))
   })

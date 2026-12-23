@@ -192,23 +192,30 @@ describe('PaymentConfirmDialog', () => {
         values={values}
         meta={{
           feeConfigValues,
-          sourceJar,
-          availableUtxos: [
-            makeUtxo({ utxo: firstUtxoId, address: 'bcrt1qfirst', value: 21_000 }),
-            makeUtxo({ utxo: secondUtxoId, address: 'bcrt1qsecond', value: 12_000 }),
-          ],
+          sourceJar: {
+            ...sourceJar,
+            utxos: [
+              makeUtxo({ utxo: firstUtxoId, address: 'bcrt1qfirst', value: 21_000 }),
+              makeUtxo({ utxo: secondUtxoId, address: 'bcrt1qsecond', value: 12_000 }),
+            ],
+          },
         }}
       />,
     )
 
-    expect(screen.getByText('send.confirm_send_modal.label_utxos:{"count":2}')).toBeInTheDocument()
+    expect(screen.getByText('send.confirm_send_modal.label_coins_spent:{"count":2}')).toBeInTheDocument()
+    expect(screen.getByText('aaaaaaaa…aaaaaaaa:0')).toHaveAttribute('title', firstUtxoId)
+    expect(screen.getByText('send.confirm_send_modal.text_coins_spent_hint')).toBeInTheDocument()
+    expect(screen.queryByTestId('confirm-coin-unspendable')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('confirm-coins-changed')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeEnabled()
     expect(screen.getByText('address:bcrt1qfirst')).toBeInTheDocument()
     expect(screen.getByText('balance:21000')).toBeInTheDocument()
     expect(screen.getByText('address:bcrt1qsecond')).toBeInTheDocument()
     expect(screen.getByText('balance:12000')).toBeInTheDocument()
   })
 
-  it('falls back to the raw utxo id when the jar entry is unknown', () => {
+  it('flags a pinned coin that is no longer in the jar and blocks the confirmation', () => {
     const unknownUtxoId = ('cccc'.repeat(16) + ':2') as Utxo['utxo']
     const values: SendFormValues = {
       ...baseValues,
@@ -230,8 +237,10 @@ describe('PaymentConfirmDialog', () => {
       />,
     )
 
-    expect(screen.getByText('send.confirm_send_modal.label_utxos:{"count":1}')).toBeInTheDocument()
-    expect(screen.getByText(unknownUtxoId)).toBeInTheDocument()
+    expect(screen.getByText('send.confirm_send_modal.label_coins_spent:{"count":1}')).toBeInTheDocument()
+    expect(screen.getByText('cccccccc…cccccccc:2')).toHaveAttribute('title', unknownUtxoId)
+    expect(screen.getByTestId('confirm-coin-unspendable')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeDisabled()
   })
 
   it('does not list utxos for a non-sweep payment', () => {
@@ -245,7 +254,43 @@ describe('PaymentConfirmDialog', () => {
       />,
     )
 
-    expect(screen.queryByText(/send\.confirm_send_modal\.label_utxos/u)).not.toBeInTheDocument()
+    expect(screen.queryByText(/send\.confirm_send_modal\.label_coins_spent/u)).not.toBeInTheDocument()
+  })
+
+  it('JoinBlaket: shows a pinned coin frozen since "Sweep" as frozen and blocks the confirmation', () => {
+    const spendableId = ('aaaa'.repeat(16) + ':0') as Utxo['utxo']
+    const frozenId = ('bbbb'.repeat(16) + ':1') as Utxo['utxo']
+    const values: SendFormValues = {
+      ...baseValues,
+      amount: { amount: undefined, isSweep: true, sweepAmount: 33_000, sweepUtxos: [spendableId, frozenId] },
+    }
+
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={values}
+        meta={{
+          feeConfigValues,
+          sourceJar: {
+            ...sourceJar,
+            utxos: [
+              makeUtxo({ utxo: spendableId, address: 'bcrt1qfirst', value: 21_000 }),
+              makeUtxo({ utxo: frozenId, address: 'bcrt1qfrozen', value: 12_000, frozen: true }),
+            ],
+          },
+        }}
+      />,
+    )
+
+    // the frozen coin is shown with its address and value, not as a bare txid:vout
+    expect(screen.getByText('address:bcrt1qfrozen')).toBeInTheDocument()
+    expect(screen.getAllByTestId('confirm-coin-unspendable')).toHaveLength(1)
+    expect(screen.getByTestId('confirm-coins-changed')).toHaveTextContent(
+      'send.confirm_send_modal.text_coins_changed:{"count":1}',
+    )
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeDisabled()
   })
 
   it('says a CoinJoin combines jar 0 coins and lists all of them', () => {
@@ -266,14 +311,16 @@ describe('PaymentConfirmDialog', () => {
         values={values}
         meta={{
           feeConfigValues,
-          sourceJar,
-          availableUtxos: ids.map((utxo, i) => makeUtxo({ utxo, address: `bcrt1q${i}`, value: 300_000 })),
+          sourceJar: {
+            ...sourceJar,
+            utxos: ids.map((utxo, i) => makeUtxo({ utxo, address: `bcrt1q${i}`, value: 300_000 })),
+          },
         }}
       />,
     )
 
     expect(screen.getByTestId('confirm-md0-merge')).toHaveTextContent('send.confirm_send_modal.text_md0_merge')
-    expect(screen.getByText('send.confirm_send_modal.label_utxos:{"count":3}')).toBeInTheDocument()
+    expect(screen.getByText('send.confirm_send_modal.label_coins_spent:{"count":3}')).toBeInTheDocument()
     expect(screen.getAllByText('balance:300000')).toHaveLength(3)
   })
 

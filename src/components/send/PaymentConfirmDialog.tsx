@@ -19,7 +19,14 @@ import { Spinner } from '../ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { md0MergeInputUtxos } from './collaborativeSend'
 import { estimateMaxCollaboratorFee, useMiningFeeText, type EstimateMaxCollaboratorFeeResult } from './feeEstimate'
+import { unspendableSweepUtxos } from './sweep'
 import type { SendFormValues } from './types'
+
+// `txid:vout` shortened to its first and last characters, the full one in the tooltip.
+const shortOutpoint = (utxoId: string) => {
+  const [txid, vout] = utxoId.split(':')
+  return txid.length > 16 ? `${txid.slice(0, 8)}…${txid.slice(-8)}:${vout}` : utxoId
+}
 
 const maxCollaboraterFee = (
   feeConfigValues: JamFeeConfigValues,
@@ -70,13 +77,19 @@ export default function PaymentConfirmDialog({
   // so they can be shown with address and value. An id without a match is still
   // listed, since it is part of what gets spent either way.
   // JoinBlaket: with "Combine these coins anyway", the jar 0 coins spent together.
+  // Resolved against every coin of the source jar, so that a coin frozen since is
+  // shown as such (the engine would refuse it) instead of as a bare `txid:vout`.
   const md0MergeIds = useMemo(() => md0MergeInputUtxos(values), [values])
   const sweepUtxos = useMemo(() => {
     const ids = values.amount?.isSweep === true ? values.amount.sweepUtxos : md0MergeIds
     if (ids === undefined) return []
-    const utxosById = new Map<string, Utxo>((meta.availableUtxos ?? []).map((utxo) => [utxo.utxo, utxo]))
-    return ids.map((utxoId) => ({ utxoId, utxo: utxosById.get(utxoId) }))
-  }, [values.amount, md0MergeIds, meta.availableUtxos])
+    const utxosById = new Map<string, Utxo>(
+      [...meta.sourceJar.utxos, ...(meta.availableUtxos ?? [])].map((utxo) => [utxo.utxo, utxo]),
+    )
+    const unspendable = new Set(unspendableSweepUtxos(meta.sourceJar, ids))
+    return ids.map((utxoId) => ({ utxoId, utxo: utxosById.get(utxoId), unspendable: unspendable.has(utxoId) }))
+  }, [values.amount, md0MergeIds, meta.availableUtxos, meta.sourceJar])
+  const unspendableCount = sweepUtxos.filter((it) => it.unspendable).length
 
   const miningFeeText = useMiningFeeText({
     feeConfigValues: {
@@ -126,6 +139,14 @@ export default function PaymentConfirmDialog({
           <Alert variant="warning" data-testid="confirm-destination-in-source-jar">
             <AlertTriangleIcon />
             <AlertDescription>{t('send.confirm_send_modal.text_destination_in_source_jar')}</AlertDescription>
+          </Alert>
+        )}
+        {unspendableCount > 0 && (
+          <Alert variant="destructive" data-testid="confirm-coins-changed">
+            <AlertTriangleIcon />
+            <AlertDescription>
+              {t('send.confirm_send_modal.text_coins_changed', { count: unspendableCount })}
+            </AlertDescription>
           </Alert>
         )}
         {md0MergeIds !== undefined && (
@@ -185,21 +206,30 @@ export default function PaymentConfirmDialog({
           {sweepUtxos.length > 0 && (
             <>
               <div className="col-span-1 font-semibold md:text-right">
-                {t('send.confirm_send_modal.label_utxos', { count: sweepUtxos.length })}
+                {t('send.confirm_send_modal.label_coins_spent', { count: sweepUtxos.length })}
               </div>
-              <div className="col-span-4 flex flex-col gap-1">
-                {sweepUtxos.map(({ utxoId, utxo }) =>
-                  utxo === undefined ? (
-                    <span key={utxoId} className="text-muted-foreground font-mono text-xs break-all">
-                      {utxoId}
+              <div className="col-span-4 flex flex-col gap-1" data-testid="confirm-coins-spent">
+                {sweepUtxos.map(({ utxoId, utxo, unspendable }) => (
+                  <div key={utxoId} className="flex flex-wrap items-center gap-x-2 gap-y-0">
+                    <span className="text-muted-foreground font-mono text-xs" title={utxoId}>
+                      {shortOutpoint(utxoId)}
                     </span>
-                  ) : (
-                    <div key={utxoId} className="flex flex-wrap items-center gap-2">
-                      <Address className="text-muted-foreground text-xs" value={utxo.address} />
-                      <Balance valueString={String(utxo.value)} />
-                    </div>
-                  ),
-                )}
+                    {utxo !== undefined && (
+                      <>
+                        <Address className="text-muted-foreground text-xs" value={utxo.address} />
+                        <Balance valueString={String(utxo.value)} />
+                      </>
+                    )}
+                    {unspendable && (
+                      <Badge variant="destructive" data-testid="confirm-coin-unspendable">
+                        {t('send.confirm_send_modal.text_coin_not_spendable')}
+                      </Badge>
+                    )}
+                  </div>
+                ))}
+                <span className="text-muted-foreground text-xs">
+                  {t('send.confirm_send_modal.text_coins_spent_hint')}
+                </span>
               </div>
             </>
           )}
@@ -273,7 +303,7 @@ export default function PaymentConfirmDialog({
             className="min-h-12 flex-1 text-base"
             size="xxl"
             onClick={() => void confirm()}
-            disabled={isConfirming}
+            disabled={isConfirming || unspendableCount > 0}
           >
             {isConfirming ? (
               <>

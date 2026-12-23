@@ -164,6 +164,13 @@ const readMd0MergeUtxos = () => {
   return (JSON.parse(valuesJson) as { md0MergeUtxos?: string[] }).md0MergeUtxos
 }
 
+const readSweep = () => {
+  const valuesJson = screen.getByText('values:').nextElementSibling?.textContent ?? '{}'
+  return (JSON.parse(valuesJson) as { amount?: { isSweep?: boolean; sweepAmount?: number; sweepUtxos?: string[] } })
+    .amount
+}
+const jarWith = (base: Jar[], utxos: Record<string, unknown>[]) => [{ ...base[0], utxos }, base[1]] as unknown as Jar[]
+
 const selectJar0AndType = async (amount: string) => {
   fireEvent.click(screen.getByText('Jar 0'))
   fireEvent.change(screen.getByPlaceholderText('send.placeholder_amount_input'), { target: { value: amount } })
@@ -250,7 +257,9 @@ describe('SendForm', () => {
   })
 
   it('enables sweep, then clears it, then reselecting the jar resets sweep', async () => {
-    renderForm()
+    renderForm({
+      jars: [{ ...mockJars[0], utxos: [coin('a', { value: 4900 })] }, mockJars[1]] as unknown as Jar[],
+    })
 
     expect(document.querySelector('#send-amount-sweep-from-jar')?.parentElement).toHaveClass('hidden')
     expect(screen.queryByTestId('balance')).not.toBeInTheDocument()
@@ -368,6 +377,78 @@ describe('SendForm', () => {
     fireEvent.click(document.querySelector('#btn-sweep-clear-trigger')!)
 
     await waitFor(() => expect(readDebugAmountValues().sweepUtxos).toBeUndefined())
+  })
+
+  describe('JoinBlaket: the sweep follows the freeze state of the source jar', () => {
+    const renderWith = (jars: Jar[]) => (
+      <SendForm
+        onSubmit={vi.fn()}
+        walletFileName="test.jmdat"
+        jars={jars}
+        walletBalanceSummary={mockBalanceSummary}
+        addressSummary={mockAddressSummary}
+        feeConfigValues={mockFeeConfigValues}
+        debug
+      />
+    )
+
+    it('sweeps only unfrozen coins that are not bonds, and the amount is their sum', async () => {
+      render(
+        renderWith(
+          jarWith(mockJars, [
+            coin('a', { value: 100_000 }),
+            coin('b', { value: 200_000 }),
+            coin('c', { value: 300_000, frozen: true }),
+            coin('d', { value: 400_000, locktime: 1_700_000_000 }), // expired bond
+          ]),
+        ),
+      )
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.click(document.querySelector('#btn-sweep-trigger')!)
+
+      await waitFor(() =>
+        expect(readSweep()).toMatchObject({
+          isSweep: true,
+          sweepAmount: 300_000,
+          sweepUtxos: [coin('a').utxo, coin('b').utxo],
+        }),
+      )
+      expect(document.querySelector('#send-amount-sweep-from-jar')).toHaveTextContent('300000')
+      expect(screen.getByTestId('frozen-coins-hint')).toHaveTextContent('send.text_frozen_coins_hint')
+    })
+
+    it('select -> sweep -> freeze some: amount and pinned coins drop the frozen ones', async () => {
+      const coins = [coin('a', { value: 100_000 }), coin('b', { value: 200_000 }), coin('c', { value: 300_000 })]
+      const { rerender } = render(renderWith(jarWith(mockJars, coins)))
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.click(document.querySelector('#btn-sweep-trigger')!)
+      await waitFor(() => expect(readSweep()?.sweepAmount).toBe(600_000))
+      expect(screen.queryByTestId('frozen-coins-hint')).not.toBeInTheDocument()
+
+      // Select UTXOs keeps only "b": "a" and "c" get frozen and the wallet info is refetched
+      rerender(renderWith(jarWith(mockJars, [{ ...coins[0], frozen: true }, coins[1], { ...coins[2], frozen: true }])))
+      await waitFor(() => expect(readSweep()).toMatchObject({ sweepAmount: 200_000, sweepUtxos: [coin('b').utxo] }))
+      expect(document.querySelector('#send-amount-sweep-from-jar')).toHaveTextContent('200000')
+      expect(screen.getByTestId('frozen-coins-hint')).toBeInTheDocument()
+
+      // and back: unfreezing them again puts them back in the sweep
+      rerender(renderWith(jarWith(mockJars, coins)))
+      await waitFor(() => expect(readSweep()?.sweepUtxos).toEqual(coins.map((it) => it.utxo)))
+      expect(readSweep()?.sweepAmount).toBe(600_000)
+    })
+
+    it('ends the sweep when every coin of the jar is frozen', async () => {
+      const coins = [coin('a', { value: 100_000 })]
+      const { rerender } = render(renderWith(jarWith(mockJars, coins)))
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.click(document.querySelector('#btn-sweep-trigger')!)
+      await waitFor(() => expect(readSweep()?.isSweep).toBe(true))
+
+      rerender(renderWith(jarWith(mockJars, [{ ...coins[0], frozen: true }])))
+      await waitFor(() => expect(readSweep()?.isSweep).toBe(false))
+      expect(readSweep()?.sweepUtxos).toBeUndefined()
+      expect(document.querySelector('#btn-sweep-trigger')).not.toBeEnabled()
+    })
   })
 
   it('applies a scanned bip21 result', async () => {

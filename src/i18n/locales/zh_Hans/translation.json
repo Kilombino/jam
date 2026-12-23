@@ -296,7 +296,11 @@
       "text_miner_fee_in_satspervbyte_exact": "{{ value }} 聪/字节",
       "text_miner_fee_in_satspervbyte_randomized": "{{ min }} - {{ max }} 聪/字节",
       "text_miner_fee_in_targeted_blocks_one": "高优先级估计（下一个区块）",
-      "text_miner_fee_in_targeted_blocks_other": "正在使用置入第{{ count }}个区块的估计"
+      "text_miner_fee_in_targeted_blocks_other": "正在使用置入第{{ count }}个区块的估计",
+      "label_coins_spent_other": "花费的币（{{ count }}）",
+      "text_coins_spent_hint": "正好花费罐子里的这些币（输入）。上面的收款人收到金额减去矿工费。",
+      "text_coin_not_spendable": "已冻结：不能花费",
+      "text_coins_changed_other": "其中 {{count}} 枚币在此期间被冻结或花掉了，所以这笔付款不能按显示的内容发送。请关闭此对话框：金额现在跟随你可以花费的币。"
     },
     "confirm_abort_modal": {
       "title": "终止付款",
@@ -352,7 +356,10 @@
       "split_many_other": "请拆分成 {{count}} 次 CoinJoin，每次最多 {{max}} sats，或使用预定扫空。",
       "fewer_makers_other": "只有 {{count}} 个有忠诚保证金的 maker：CoinJoin 最多使用 {{count}} 个。",
       "no_bonded_makers": "当前订单簿中没有有忠诚保证金的 maker：CoinJoin 无法进行。"
-    }
+    },
+    "text_frozen_coins_hint_other": "这个罐子里有 {{count}} 枚冻结的币（{{amount}} sats）不会被花费，发送后仍保持冻结。要花费它们，请在“Select UTXOs”或罐子详情中解冻。",
+    "toast_coin_selection_applied_other": "已应用币选择：选中 {{count}} 枚币。这个罐子里的其他币（{{frozen}}）已冻结，不会被花费。",
+    "toast_coin_selection_applied_all_other": "已应用币选择：这个罐子里的全部 {{count}} 枚币都可以花费，没有冻结的币。"
   },
   "receive": {
     "title": "接收",

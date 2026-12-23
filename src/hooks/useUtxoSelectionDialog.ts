@@ -164,33 +164,29 @@ export const useUtxoSelectionDialog = ({ walletFileName, sourceJar, addressSumma
     try {
       const result = await applyUtxoSelectionMutateAsync({ utxosToFreeze, utxosToUnfreeze })
 
-      if (utxosToFreeze.length > 0) {
-        const fulfilled = result.freezeResult.filter((it) => it.status === 'fulfilled')
-        const rejected = result.freezeResult.filter((it) => it.status === 'rejected')
-        if (rejected.length === 0) {
-          toast.success(t('jar_details.utxo_list.toast_freeze_success', { count: fulfilled.length }))
-        } else {
-          const errorMessage = t('jar_details.utxo_list.toast_freeze_error', { count: rejected.length })
-          if (fulfilled.length > 0) {
-            toast.warning(errorMessage)
-          } else {
-            toast.error(errorMessage)
-          }
-        }
+      // JoinBlaket: one toast that says what happened: the selected coins stay
+      // spendable and every other coin of the jar is frozen (the old toast said
+      // "Selected UTXOs have been frozen", the opposite).
+      const freezeRejected = result.freezeResult.filter((it) => it.status === 'rejected').length
+      const unfreezeRejected = result.unfreezeResult.filter((it) => it.status === 'rejected').length
+      if (freezeRejected === 0 && unfreezeRejected === 0) {
+        const frozenCount = mutableUtxos.length - groupedSelectedUtxos.length
+        toast.success(
+          frozenCount === 0
+            ? t('send.toast_coin_selection_applied_all', { count: groupedSelectedUtxos.length })
+            : t('send.toast_coin_selection_applied', { count: groupedSelectedUtxos.length, frozen: frozenCount }),
+        )
       }
-
-      if (utxosToUnfreeze.length > 0) {
-        const fulfilled = result.unfreezeResult.filter((it) => it.status === 'fulfilled')
-        const rejected = result.unfreezeResult.filter((it) => it.status === 'rejected')
-        if (rejected.length === 0) {
-          toast.success(t('jar_details.utxo_list.toast_unfreeze_success', { count: fulfilled.length }))
+      for (const [rejected, total, key] of [
+        [freezeRejected, utxosToFreeze.length, 'jar_details.utxo_list.toast_freeze_error'],
+        [unfreezeRejected, utxosToUnfreeze.length, 'jar_details.utxo_list.toast_unfreeze_error'],
+      ] as const) {
+        if (rejected === 0) continue
+        const errorMessage = t(key, { count: rejected })
+        if (rejected < total) {
+          toast.warning(errorMessage)
         } else {
-          const errorMessage = t('jar_details.utxo_list.toast_unfreeze_error', { count: rejected.length })
-          if (fulfilled.length > 0) {
-            toast.warning(errorMessage)
-          } else {
-            toast.error(errorMessage)
-          }
+          toast.error(errorMessage)
         }
       }
 
