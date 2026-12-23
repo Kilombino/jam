@@ -23,7 +23,7 @@ const JAM_DOCS_URL_DEFAULT: string = 'https://joinmarket-webui.github.io/jamdocs
 export const JAM_DOCS_URL: string = (import.meta.env.VITE_JAM_DOCS_URL || JAM_DOCS_URL_DEFAULT) as string
 
 // XBT build: the JoinBlaket community (BIP110 group in Spanish, and Discord).
-const JAM_DISCORD_URL_DEFAULT: string = 'https://discord.com/channels/1376602546545754244/1376616294291603497'
+const JAM_DISCORD_URL_DEFAULT: string = 'https://discord.gg/3pCWECn8k'
 export const JAM_DISCORD_URL: string = (import.meta.env.VITE_JAM_DISCORD_URL || JAM_DISCORD_URL_DEFAULT) as string
 
 const JAM_TELEGRAM_URL_DEFAULT: string = 'https://t.me/bip110_es'
