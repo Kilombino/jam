@@ -290,4 +290,34 @@ describe('PaymentConfirmDialog', () => {
 
     expect(screen.queryByTestId('confirm-md0-merge')).not.toBeInTheDocument()
   })
+
+  it('says when the recipient is an address of the source jar', () => {
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={baseValues}
+        meta={{ feeConfigValues, sourceJar, destinationInSourceJar: true }}
+      />,
+    )
+
+    expect(screen.getByTestId('confirm-destination-in-source-jar')).toHaveTextContent(
+      'send.confirm_send_modal.text_destination_in_source_jar',
+    )
+  })
+
+  it('has no source jar line for another recipient', () => {
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={baseValues}
+        meta={{ feeConfigValues, sourceJar, destinationJar, destinationInSourceJar: false }}
+      />,
+    )
+
+    expect(screen.queryByTestId('confirm-destination-in-source-jar')).not.toBeInTheDocument()
+  })
 })

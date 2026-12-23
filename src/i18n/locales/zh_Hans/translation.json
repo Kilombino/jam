@@ -260,6 +260,7 @@
     "label_recipient": "收款方",
     "placeholder_recipient": "输入地址或从钱包中选择罐子...",
     "feedback_reused_address": "这个地址已经被使用过了。为了保护你的隐私，请选另一个地址。",
+    "feedback_address_from_source_jar": "这个地址属于你正在发送的来源罐子。你仍然可以发送到这里，例如在这个罐子里合并币，但这会损失隐私：花掉的币和新的币留在同一个罐子里，之后可能被关联在一起。要让它们保持分开，请选择另一个罐子的地址。",
     "label_source_jar": "来源",
     "title_jar_selector": "选择一个你自己钱包中的罐子作为收款方。",
     "label_amount": "聪金额",
@@ -280,6 +281,7 @@
     "confirm_send_modal": {
       "title": "确认付款",
       "text_md0_merge": "正在合并罐子 0 的币：下面列出的所有币会一起花掉，并被公开关联为同一所有者。",
+      "text_destination_in_source_jar": "收款地址属于你正在发送的来源罐子：币会留在这个罐子里，所以这笔付款给你带来的隐私更少。",
       "label_amount": "金额",
       "text_sweep_balance": "扫空（<1></1>）",
       "text_sweep_info_popover": "确切的交易金额只能在执行交易时通过 JoinMarket 计算。",

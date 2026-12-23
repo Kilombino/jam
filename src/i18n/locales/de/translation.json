@@ -260,6 +260,7 @@
     "label_recipient": "Empfänger",
     "placeholder_recipient": "Adresse eingeben oder Glas deiner Wallet auswählen...",
     "feedback_reused_address": "Diese Adresse wurde bereits verwendet. Nimm eine andere, um deine Privatsphäre zu bewahren. ",
+    "feedback_address_from_source_jar": "Diese Adresse gehört zu dem Glas, aus dem du sendest. Du kannst trotzdem dorthin senden, zum Beispiel um Coins in diesem Glas zusammenzulegen, aber das kostet Privatsphäre: Die ausgegebenen Coins und der neue Coin bleiben im selben Glas und können später miteinander verknüpft werden. Um sie getrennt zu halten, wähle eine Adresse aus einem anderen Glas.",
     "label_source_jar": "Senden von",
     "title_jar_selector": "Wähle ein Glas aus, um deine Coins dorthin zu senden. ",
     "label_amount": "Betrag in Sats",
@@ -280,6 +281,7 @@
     "confirm_send_modal": {
       "title": "Zahlung freigeben",
       "text_md0_merge": "Münzen aus Glas 0 werden kombiniert: Alle unten aufgeführten Münzen werden zusammen ausgegeben und öffentlich als Eigentum desselben Besitzers verknüpft.",
+      "text_destination_in_source_jar": "Der Empfänger ist eine Adresse des Glases, aus dem du sendest: Die Coins bleiben in diesem Glas, daher bringt dir diese Zahlung weniger Privatsphäre.",
       "label_amount": "Betrag",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "Der exakte Transaktionsbetrag kann nur von JoinMarket zum Transaktionszeitpunkt berechnet werden.",

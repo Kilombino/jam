@@ -148,6 +148,7 @@ const readDebugAmountValues = (): { isSweep?: boolean; sweepUtxos?: string[] } =
   return parsed.amount ?? {}
 }
 
+const amountInput = () => screen.getByPlaceholderText<HTMLInputElement>('send.placeholder_amount_input')
 const submitButton = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!
 const md0MergeOptIn = () => screen.getByLabelText('send.max_coinjoin.md0_merge_label')
 const coin = (tag: string, extra: Record<string, unknown> = {}) => ({
@@ -760,6 +761,81 @@ describe('SendForm', () => {
       renderForm()
       await selectJar0AndType('2500000')
       expect(screen.getByTestId('maker-liquidity-warning')).toBeInTheDocument()
+    })
+  })
+
+  describe('JoinBlaket: address of the source jar and grouped amount', () => {
+    const ownAddress = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'
+    const ownAddressSummary = {
+      [ownAddress]: { address: ownAddress, jarIndex: 0, used: false },
+    } as unknown as AddressSummary
+    const renderWith = (onSubmit = vi.fn()) =>
+      render(
+        <SendForm
+          onSubmit={onSubmit}
+          walletFileName="test.jmdat"
+          jars={mockJars}
+          walletBalanceSummary={mockBalanceSummary}
+          addressSummary={ownAddressSummary}
+          feeConfigValues={mockFeeConfigValues}
+        />,
+      )
+
+    it('warns about an address of the source jar but still sends', async () => {
+      const onSubmit = vi.fn()
+      renderWith(onSubmit)
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.change(document.querySelector('#send-destination')!, { target: { value: ownAddress } })
+      fireEvent.change(amountInput(), { target: { value: '1000' } })
+      await flushActUpdates()
+
+      expect(screen.getByTestId('destination-in-source-jar')).toHaveTextContent('send.feedback_address_from_source_jar')
+
+      fireEvent.submit(document.querySelector('form')!)
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+      const [values] = onSubmit.mock.calls[0] as [{ destination: { address: string }; amount: { amount: number } }]
+      expect(values.destination.address).toBe(ownAddress)
+      expect(values.amount.amount).toBe(1000)
+    })
+
+    it('has no warning when another jar is the source', async () => {
+      renderWith()
+      fireEvent.click(screen.getByText('Jar 1'))
+      fireEvent.change(document.querySelector('#send-destination')!, { target: { value: ownAddress } })
+      await flushActUpdates()
+      expect(screen.queryByTestId('destination-in-source-jar')).not.toBeInTheDocument()
+    })
+
+    it('shows thousands separators in the amount and submits the plain number', async () => {
+      const onSubmit = vi.fn()
+      renderWith(onSubmit)
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.change(document.querySelector('#send-destination')!, { target: { value: ownAddress } })
+      fireEvent.change(amountInput(), { target: { value: '4900' } })
+      await flushActUpdates()
+      // same locale as the amounts Jam displays (formatSats uses the default locale)
+      expect(amountInput()).toHaveValue(new Intl.NumberFormat().format(4900))
+      expect(amountInput()).toHaveAttribute('type', 'text')
+
+      fireEvent.submit(document.querySelector('form')!)
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+      const [values] = onSubmit.mock.calls[0] as [{ amount: { amount: unknown } }]
+      expect(values.amount.amount).toBe(4900)
+    })
+
+    it('refuses a decimal amount instead of reading it as sats', async () => {
+      const onSubmit = vi.fn()
+      renderWith(onSubmit)
+      fireEvent.click(screen.getByText('Jar 0'))
+      fireEvent.change(document.querySelector('#send-destination')!, { target: { value: ownAddress } })
+      fireEvent.change(amountInput(), { target: { value: '0.5' } })
+      await flushActUpdates()
+      expect(amountInput()).toHaveValue('0.5')
+
+      fireEvent.submit(document.querySelector('form')!)
+      await flushActUpdates()
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByText('send.feedback_invalid_amount')).toBeInTheDocument()
     })
   })
 })

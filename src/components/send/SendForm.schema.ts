@@ -6,7 +6,7 @@ import type { AddressSummary, Jar } from '@/context/JamWalletInfoContext'
 import { TX_FEE_UNITS } from '@/lib/feeConfig'
 import type { JamFeeConfigValues } from '@/lib/feeConfig'
 import * as fb from '@/lib/fidelityBondUtils'
-import { destinationAddressField, sourceJarField } from '@/lib/formValidation'
+import { destinationAddressField, normalizeBitcoinAddress, sourceJarField } from '@/lib/formValidation'
 import { isValidInteger, pseudoRandomInteger } from '@/lib/utils'
 import type { AmountSats } from '@/types/global'
 import { toTxFeeFormDefaultValues, createTxFeeFormSchema } from './TxFeeForm.schema'
@@ -23,6 +23,27 @@ export const MIN_SEND_AMOUNT: AmountSats = 292
 export const MAX_SEND_AMOUNT: AmountSats = TOTAL_COIN_SUPPLY
 
 export const ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL = 'valid-source-jar-needs-manual-coin-control-test'
+
+/**
+ * JoinBlaket: whether the destination is an address of the jar the payment is
+ * sent from. Upstream Jam refuses such a send; here it is allowed (e.g. to
+ * consolidate coins inside one jar), with a non-blocking privacy warning in the
+ * form and a line in the confirmation dialog.
+ */
+export const isDestinationInSourceJar = (
+  addressSummary: AddressSummary,
+  values: {
+    source?: { fromJar?: number | null }
+    destination?: { address?: string | null; fromJar?: number | null }
+  },
+): boolean => {
+  const sourceJarIndex = values.source?.fromJar
+  if (sourceJarIndex === undefined || sourceJarIndex === null) return false
+  if (values.destination?.fromJar === sourceJarIndex) return true
+  const address = values.destination?.address
+  if (!address) return false
+  return addressSummary[normalizeBitcoinAddress(address)]?.jarIndex === sourceJarIndex
+}
 
 const FORM_INPUT_DEFAULT_VALUES: Partial<SendFormValues> = {
   source: undefined,
@@ -185,22 +206,6 @@ export const createSendFormSchema = (
           root.destination.address,
           'source.fromJar',
           ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL,
-          true,
-        )
-      })
-      .test((root) => {
-        // Note: `fromJar` might still be `undefined` at this point
-        if (root.source.fromJar === undefined) return true
-        const addressIsFromSourceJar = addressSummary[root.destination.address]?.jarIndex === root.source.fromJar
-        if (!addressIsFromSourceJar) return true
-
-        const errorMessage = t('send.feedback_address_from_source_jar')
-
-        return new yup.ValidationError(
-          errorMessage,
-          root.destination.address,
-          'destination.address',
-          'address-not-from-source-jar-test',
           true,
         )
       })

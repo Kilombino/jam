@@ -43,6 +43,8 @@ type PaymentConfirmDialogProps = WithRequiredProperty<
     availableUtxos?: Utxo[]
     sourceJar: Jar
     destinationJar?: Jar
+    // JoinBlaket: the recipient is an address of the source jar (allowed, with a warning)
+    destinationInSourceJar?: boolean
   }
   debug?: boolean
 }
@@ -120,6 +122,12 @@ export default function PaymentConfirmDialog({
             )}
           </DialogDescription>
         </DialogHeader>
+        {meta.destinationInSourceJar === true && (
+          <Alert variant="warning" data-testid="confirm-destination-in-source-jar">
+            <AlertTriangleIcon />
+            <AlertDescription>{t('send.confirm_send_modal.text_destination_in_source_jar')}</AlertDescription>
+          </Alert>
+        )}
         {md0MergeIds !== undefined && (
           <Alert variant="warning" data-testid="confirm-md0-merge">
             <AlertTriangleIcon />

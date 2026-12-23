@@ -527,7 +527,7 @@
     "feedback_invalid_destination_address": "Introduce una dirección de destino válida.",
     "feedback_destination_network_mismatch": "Esta dirección no es de la red de tu cartera.",
     "feedback_reused_address": "Esta dirección ya se ha usado. Para proteger tu privacidad, elige otra.",
-    "feedback_address_from_source_jar": "Esta dirección es del bote de origen. Para proteger tu privacidad, elige otra.",
+    "feedback_address_from_source_jar": "Esta dirección es del bote desde el que envías. Puedes enviar igualmente, por ejemplo para consolidar monedas en este bote, pero pierdes privacidad: las monedas que gastas y la nueva se quedan en el mismo bote, así que más adelante se pueden relacionar entre sí. Para mantenerlas separadas, elige una dirección de otro bote.",
     "label_source_jar": "Enviar desde",
     "title_jar_selector": "Elige un bote de tu cartera al que enviar los fondos.",
     "label_amount_input": "Importe",
@@ -551,6 +551,7 @@
     "confirm_send_modal": {
       "title": "Confirmar pago",
       "text_md0_merge": "Juntando monedas del bote 0: todas las monedas de abajo se gastan juntas y quedan enlazadas a la vista de todos como del mismo dueño.",
+      "text_destination_in_source_jar": "El destinatario es una dirección del bote desde el que envías: las monedas se quedan en este bote, así que este pago te da menos privacidad.",
       "label_amount": "Importe",
       "text_sweep_balance": "Vaciar (<1></1>)",
       "text_sweep_info_popover": "JoinMarket solo puede calcular el importe exacto en el momento de hacer la transacción.",

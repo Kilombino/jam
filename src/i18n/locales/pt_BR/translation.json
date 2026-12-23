@@ -223,6 +223,7 @@
     "label_recipient": "Recebedor",
     "placeholder_recipient": "Digite o endereço ou escolha o frasco da carteira...",
     "feedback_reused_address": "Este endereço já foi usado. Para preservar sua privacidade, escolha outro.",
+    "feedback_address_from_source_jar": "Este endereço é do pote de onde você está enviando. Você ainda pode enviar para ele, por exemplo para consolidar moedas neste pote, mas isso custa privacidade: as moedas gastas e a nova moeda ficam no mesmo pote e depois podem ser ligadas entre si. Para mantê-las separadas, escolha um endereço de outro pote.",
     "label_source_jar": "Enviar de",
     "title_jar_selector": "Selecione um frasco de sua carteira para enviar os fundos.",
     "label_amount": "Quantidade de sats",
@@ -240,6 +241,7 @@
     "confirm_send_modal": {
       "title": "Confirmar pagamento",
       "text_md0_merge": "Juntando moedas do pote 0: todas as moedas abaixo são gastas juntas e ficam publicamente ligadas ao mesmo dono.",
+      "text_destination_in_source_jar": "O destinatário é um endereço do pote de onde você está enviando: as moedas ficam neste pote, então este pagamento te dá menos privacidade.",
       "label_amount": "Quantidade",
       "text_sweep_balance": "Limpar (<1></1>)",
       "text_sweep_info_popover": "O valor exato da transação só pode ser calculado pelo JoinMarket no momento em que a transação é feita.",

@@ -525,7 +525,7 @@
     "feedback_invalid_destination_address": "Please enter a valid destination address.",
     "feedback_destination_network_mismatch": "This address does not match your wallet's network.",
     "feedback_reused_address": "This address is already used. To preserve your privacy please choose another one.",
-    "feedback_address_from_source_jar": "This address is from the source jar. To preserve your privacy please choose a different one.",
+    "feedback_address_from_source_jar": "This address is from the jar you are sending from. You can still send to it, for example to consolidate coins in this jar, but it costs privacy: the coins you spend and the new coin stay in the same jar, so they can be linked to each other later. To keep them apart, choose an address from another jar.",
     "label_source_jar": "Send from",
     "title_jar_selector": "Select a jar from your wallet to send the funds to.",
     "label_amount_input": "Amount",
@@ -549,6 +549,7 @@
     "confirm_send_modal": {
       "title": "Confirm payment",
       "text_md0_merge": "Combining jar 0 coins: all the coins below are spent together and become publicly linked as one owner's.",
+      "text_destination_in_source_jar": "The recipient is an address of the jar you are sending from: the coins stay in this jar, so this payment gains you less privacy.",
       "label_amount": "Amount",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "The exact transaction amount can only be calculated by JoinMarket at the point when the transaction is made.",

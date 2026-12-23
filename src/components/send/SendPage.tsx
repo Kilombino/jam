@@ -46,7 +46,7 @@ import { CollaborativeSendOutcomeAlert } from './CollaborativeSendOutcomeAlert'
 import { PaymentAbortDialog } from './PaymentAbortDialog'
 import PaymentConfirmDialog from './PaymentConfirmDialog'
 import { SendForm } from './SendForm'
-import { ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL } from './SendForm.schema'
+import { ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL, isDestinationInSourceJar } from './SendForm.schema'
 import { UtxoSelectionDialog } from './UtxoSelectionDialog'
 import { buildCollaborativeSendRequest, buildNonCollaborativeSendRequest } from './collaborativeSend'
 import type { SendFormValues } from './types'
@@ -423,6 +423,7 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
             availableUtxos: availableUtxosForPayment,
             sourceJar,
             destinationJar,
+            destinationInSourceJar: isDestinationInSourceJar(addressSummary, sendFromValuesAwaitingConfirmation),
           }}
           debug={isDeveloperMode}
         />

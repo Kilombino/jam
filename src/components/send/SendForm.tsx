@@ -4,7 +4,7 @@ import { getaddress } from '@joinmarket-webui/joinmarket-api-ts/jm'
 import { getAddressInfo, Network } from 'bitcoin-address-validation'
 import type { AddressInfo } from 'bitcoin-address-validation'
 import { AlertTriangleIcon, BrushCleaningIcon, MilkIcon, ScanQrCodeIcon, XIcon } from 'lucide-react'
-import { FormProvider, useForm, useWatch } from 'react-hook-form'
+import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form'
 import type { FieldErrors, Resolver, SubmitHandler } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -26,6 +26,7 @@ import type { BitcoinAddress, JarIndex } from '@/types/global'
 import { DevBadge } from '../dev/DevBadge'
 import { buildSweepPreconditionSummary } from '../sweep/preconditions'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion'
+import { Alert, AlertDescription } from '../ui/alert'
 import { Badge } from '../ui/badge'
 import { jarBadgeVariant } from '../ui/badge-variants'
 import { Button } from '../ui/button'
@@ -45,12 +46,12 @@ import JarSelectorDialog from './JarSelectorDialog'
 import { MakerLiquidityWarning } from './MakerLiquidityWarning'
 import { MaxCoinjoinHint } from './MaxCoinjoinHint'
 import { Md0MergeOptIn } from './Md0MergeOptIn'
+import { SatsAmountInput } from './SatsAmountInput'
 import { SendCoinjoinPreconditionAlert } from './SendCoinjoinPreconditionAlert'
 import {
   createSendFormSchema,
   initialNumberOfCollaborators,
-  MAX_SEND_AMOUNT,
-  MIN_SEND_AMOUNT,
+  isDestinationInSourceJar,
   toSendFormDefaultValues,
 } from './SendForm.schema'
 import { TxFeeForm } from './TxFeeForm'
@@ -203,6 +204,15 @@ export function SendForm({
   const isCoinJoin = useWatch({ control, name: 'isCoinJoin' })
   const collaboratorCount = useWatch({ control, name: 'numCollaborators' })
   const allowMd0Merge = useWatch({ control, name: 'allowMd0Merge' })
+  // JoinBlaket: sending to an address of the source jar is allowed, with a warning
+  const destinationInSourceJar = useMemo(
+    () =>
+      isDestinationInSourceJar(addressSummary, {
+        source: { fromJar: sourceJarIndex },
+        destination: { address: destinationAddress, fromJar: destinationJarIndex },
+      }),
+    [addressSummary, sourceJarIndex, destinationAddress, destinationJarIndex],
+  )
 
   const {
     hasOrders,
@@ -586,6 +596,12 @@ export function SendForm({
               {errors.destination?.fromJar?.message ? (
                 <FieldError>{errors.destination.fromJar.message}</FieldError>
               ) : null}
+              {destinationInSourceJar && (
+                <Alert variant="warning" data-testid="destination-in-source-jar">
+                  <AlertTriangleIcon />
+                  <AlertDescription>{t('send.feedback_address_from_source_jar')}</AlertDescription>
+                </Alert>
+              )}
             </Field>
           </div>
 
@@ -598,17 +614,24 @@ export function SendForm({
                   hidden: isSweep === true,
                 })}
               >
-                <Input
-                  id="send-amount"
-                  {...register('amount.amount', {
-                    required: false,
-                    disabled,
-                  })}
-                  min={MIN_SEND_AMOUNT}
-                  max={MAX_SEND_AMOUNT}
-                  type="number"
-                  className="pl-9"
-                  placeholder={t('send.placeholder_amount_input')}
+                {/* JoinBlaket: thousands separators while typing; the form value stays a number */}
+                <Controller
+                  control={control}
+                  name="amount.amount"
+                  disabled={disabled}
+                  render={({ field }) => (
+                    <SatsAmountInput
+                      id="send-amount"
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      disabled={field.disabled}
+                      className="pl-9"
+                      placeholder={t('send.placeholder_amount_input')}
+                    />
+                  )}
                 />
                 <div className="absolute top-1/2 left-0 flex -translate-y-1/2 items-center px-3">
                   {FieldPrefixSatSymbol}

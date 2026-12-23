@@ -9,6 +9,7 @@ import { TX_FEE_UNITS, toJamFeeConfigValues } from '@/lib/feeConfig'
 import {
   createSendFormSchema,
   initialNumberOfCollaborators,
+  isDestinationInSourceJar,
   MIN_SEND_AMOUNT,
   toSendFormDefaultValues,
 } from './SendForm.schema'
@@ -152,7 +153,7 @@ describe('createSendFormSchema', () => {
     ).rejects.toThrow('send.feedback_invalid_source_jar_must_freeze_fidelity_bond:{"count":2}')
   })
 
-  it('rejects reused or source-jar destination addresses', async () => {
+  it('rejects reused destination addresses but accepts one from the source jar', async () => {
     await expect(
       schema.validate({
         ...validFormValues,
@@ -180,12 +181,21 @@ describe('createSendFormSchema', () => {
       ).validate(validFormValues),
     ).rejects.toThrow('send.feedback_reused_address')
 
+    // JoinBlaket: an address of the source jar is only a warning in the form (not a validation error)
     await expect(
       schema.validate({
         ...validFormValues,
         destination: { address: sourceJarAddress },
       }),
-    ).rejects.toThrow('send.feedback_address_from_source_jar')
+    ).resolves.toMatchObject({ destination: { address: sourceJarAddress } })
+    await expect(
+      schema.validate({
+        ...validFormValues,
+        isCoinJoin: false,
+        numCollaborators: undefined,
+        destination: { address: sourceJarAddress },
+      }),
+    ).resolves.toMatchObject({ destination: { address: sourceJarAddress } })
 
     await expect(
       schema.validate({
@@ -273,5 +283,26 @@ describe('createSendFormSchema', () => {
         amount: { isSweep: true, sweepAmount: 9_000, sweepUtxos: undefined },
       }),
     ).rejects.toThrow('amount.sweepUtxos is a required field')
+  })
+})
+
+describe('isDestinationInSourceJar', () => {
+  it('is true only for an address (or jar) that is the source jar', () => {
+    expect(isDestinationInSourceJar(addressSummary, validFormValues)).toBe(false)
+    expect(
+      isDestinationInSourceJar(addressSummary, { source: { fromJar: 0 }, destination: { address: sourceJarAddress } }),
+    ).toBe(true)
+    expect(
+      isDestinationInSourceJar(addressSummary, { source: { fromJar: 1 }, destination: { address: sourceJarAddress } }),
+    ).toBe(false)
+    expect(isDestinationInSourceJar(addressSummary, { source: {}, destination: { address: sourceJarAddress } })).toBe(
+      false,
+    )
+    expect(
+      isDestinationInSourceJar(addressSummary, { source: { fromJar: 2 }, destination: { address: 'x', fromJar: 2 } }),
+    ).toBe(true)
+    expect(isDestinationInSourceJar(addressSummary, { source: { fromJar: 0 }, destination: { address: '' } })).toBe(
+      false,
+    )
   })
 })

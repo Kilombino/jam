@@ -223,6 +223,7 @@
     "label_recipient": "Destinatario",
     "placeholder_recipient": "Inserisci l'indirizzo o scegli un vaso dal portafoglio...",
     "feedback_reused_address": "Questo indirizzo è già stato utilizzato. Per preservare la tua privacy, scegline un altro.",
+    "feedback_address_from_source_jar": "Questo indirizzo appartiene al barattolo da cui stai inviando. Puoi inviare comunque, ad esempio per consolidare le monete in questo barattolo, ma costa privacy: le monete spese e la nuova moneta restano nello stesso barattolo e in seguito possono essere collegate tra loro. Per tenerle separate, scegli un indirizzo di un altro barattolo.",
     "label_source_jar": "Invia da",
     "title_jar_selector": "Seleziona un vaso dal tuo portafoglio a cui inviare i fondi.",
     "label_amount": "Importo in sats",
@@ -240,6 +241,7 @@
     "confirm_send_modal": {
       "title": "Conferma pagamento",
       "text_md0_merge": "Unione di monete del barattolo 0: tutte le monete qui sotto vengono spese insieme e risultano pubblicamente collegate allo stesso proprietario.",
+      "text_destination_in_source_jar": "Il destinatario è un indirizzo del barattolo da cui stai inviando: le monete restano in questo barattolo, quindi questo pagamento ti dà meno privacy.",
       "label_amount": "Importo",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "L'importo esatto della transazione può essere calcolato da JoinMarket solo nel momento in cui la transazione viene creata.",
