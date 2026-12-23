@@ -515,6 +515,17 @@
           "title": "Bestätige das Entsperren des abgelaufenen Fidelity Bonds"
         }
       }
+    },
+    "jars_explainer": {
+      "title": "Wie nutzt Earn meine Gläser?",
+      "point_one_jar": "Jeder CoinJoin nutzt Coins aus nur einem Glas.",
+      "point_offer_max": "Dein Angebot reicht bis zum verfügbaren Guthaben deines größten Glases.",
+      "point_next_jar": "Der CoinJoin-Output geht ins nächste Glas (nach Elderberry wieder Apricot). Wechselgeld und die verdiente Gebühr bleiben im selben Glas.",
+      "point_rotation": "Mit der Zeit wandern deine Sats durch die Gläser; die Gläser werden nie miteinander vermischt.",
+      "point_even_jars": "Ein größeres Glas kann größere CoinJoins bedienen. Gleichmäßig auf die Gläser verteilt, ergeben dieselben Sats ein kleineres Maximalangebot.",
+      "point_no_moves": "Verschiebe keine Coins zwischen Gläsern ohne CoinJoin: Eine normale Transaktion verknüpft sie.",
+      "point_available": "„Verfügbar“ zählt eingefrorene Coins und den Fidelity Bond nicht mit.",
+      "point_jar0": "Normale Einzahlungen in Glas 0 (Apricot) werden nur dann in einem CoinJoin kombiniert, wenn der Schalter für Glas 0 oben an ist."
     }
   },
   "cheatsheet": {

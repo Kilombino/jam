@@ -507,6 +507,17 @@
           "title": "確認解鎖到期的保證金"
         }
       }
+    },
+    "jars_explainer": {
+      "title": "Earn 如何使用我的罐子？",
+      "point_one_jar": "每次 CoinJoin 只使用一個罐子裡的幣。",
+      "point_offer_max": "你的報價最多到你最大那個罐子的可用餘額。",
+      "point_next_jar": "CoinJoin 的輸出進入下一個罐子（Elderberry 之後回到 Apricot）。找零和你賺到的手續費留在同一個罐子裡。",
+      "point_rotation": "隨著時間推移，你的 sats 會在罐子之間輪轉；罐子之間從不合併。",
+      "point_even_jars": "罐子越大，能服務的 CoinJoin 越大。同樣的 sats 平均分到各個罐子，最大報價會更小。",
+      "point_no_moves": "不要不經 CoinJoin 就在罐子之間移動幣：普通交易會把它們關聯起來。",
+      "point_available": "「可用」不包括凍結的幣和忠誠保證金。",
+      "point_jar0": "罐子 0（Apricot）裡的普通存款，只有在上面的罐子 0 開關打開時才會在一次 CoinJoin 中合併。"
     }
   },
   "cheatsheet": {

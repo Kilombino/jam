@@ -888,7 +888,18 @@
       }
     },
     "alert_no_fidelity_bond_title": "Without a fidelity bond, nobody will take your offer",
-    "alert_no_fidelity_bond_description": "On Bitcoin BLAKE2b, takers only choose makers that have a fidelity bond. Create one below to earn: it locks the coins you put in it until the date you choose, and they cannot be moved before that date."
+    "alert_no_fidelity_bond_description": "On Bitcoin BLAKE2b, takers only choose makers that have a fidelity bond. Create one below to earn: it locks the coins you put in it until the date you choose, and they cannot be moved before that date.",
+    "jars_explainer": {
+      "title": "How does Earn use my jars?",
+      "point_one_jar": "Each CoinJoin uses coins from one jar only.",
+      "point_offer_max": "Your offer goes up to the available balance of your biggest jar.",
+      "point_next_jar": "The CoinJoin output goes to the next jar (Elderberry wraps around to Apricot). The change and the fee you earn stay in the same jar.",
+      "point_rotation": "Over time your sats rotate through the jars; the jars are never merged with each other.",
+      "point_even_jars": "A bigger jar can serve bigger CoinJoins. Spread evenly over the jars, the same sats give a smaller maximum offer.",
+      "point_no_moves": "Don't move coins between jars without a CoinJoin: a plain transaction links them.",
+      "point_available": "\"Available\" leaves out frozen coins and the fidelity bond.",
+      "point_jar0": "Plain deposits in jar 0 (Apricot) are only combined in one CoinJoin if the jar 0 switch above is on."
+    }
   },
   "cheatsheet": {
     "title": "The Cheatsheet",

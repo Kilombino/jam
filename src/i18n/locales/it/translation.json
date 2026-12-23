@@ -479,6 +479,17 @@
           "title": "Confermare lo sblocco del Fidelity Bond scaduto"
         }
       }
+    },
+    "jars_explainer": {
+      "title": "Come usa Earn i miei barattoli?",
+      "point_one_jar": "Ogni CoinJoin usa monete di un solo barattolo.",
+      "point_offer_max": "La tua offerta arriva fino al saldo disponibile del tuo barattolo più grande.",
+      "point_next_jar": "L'output del CoinJoin va al barattolo successivo (dopo Elderberry si torna ad Apricot). Il resto e la commissione guadagnata restano nello stesso barattolo.",
+      "point_rotation": "Col tempo i tuoi sats ruotano tra i barattoli; i barattoli non vengono mai uniti tra loro.",
+      "point_even_jars": "Un barattolo più grande può servire CoinJoin più grandi. Divisi in parti uguali tra i barattoli, gli stessi sats danno un'offerta massima più piccola.",
+      "point_no_moves": "Non spostare monete tra barattoli senza un CoinJoin: una transazione normale le collega.",
+      "point_available": "\"Disponibile\" esclude le monete congelate e il fidelity bond.",
+      "point_jar0": "I depositi normali del barattolo 0 (Apricot) vengono combinati in un CoinJoin solo se l'interruttore del barattolo 0 qui sopra è attivo."
     }
   },
   "cheatsheet": {

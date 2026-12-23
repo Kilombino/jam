@@ -479,6 +479,17 @@
           "title": "Confirme o desbloqueio do Título de Fidelidade expirado"
         }
       }
+    },
+    "jars_explainer": {
+      "title": "Como o Earn usa meus potes?",
+      "point_one_jar": "Cada CoinJoin usa moedas de um único pote.",
+      "point_offer_max": "Sua oferta vai até o saldo disponível do seu maior pote.",
+      "point_next_jar": "A saída do CoinJoin vai para o próximo pote (depois de Elderberry volta para Apricot). O troco e a taxa que você ganha ficam no mesmo pote.",
+      "point_rotation": "Com o tempo seus sats giram pelos potes; os potes nunca são misturados entre si.",
+      "point_even_jars": "Um pote maior pode atender CoinJoins maiores. Divididos igualmente entre os potes, os mesmos sats dão uma oferta máxima menor.",
+      "point_no_moves": "Não mova moedas entre potes sem um CoinJoin: uma transação comum as vincula.",
+      "point_available": "\"Disponível\" não inclui moedas congeladas nem o fidelity bond.",
+      "point_jar0": "Depósitos comuns do pote 0 (Apricot) só são combinados em um CoinJoin se a chave do pote 0 acima estiver ligada."
     }
   },
   "cheatsheet": {

@@ -289,7 +289,18 @@
     "text_starting": "Démarrage",
     "text_stopping": "Arrêt en cours",
     "button_show_report": "Afficher le rapport",
-    "button_hide_report": "Masquer le rapport"
+    "button_hide_report": "Masquer le rapport",
+    "jars_explainer": {
+      "title": "Comment Earn utilise-t-il mes pots ?",
+      "point_one_jar": "Chaque CoinJoin utilise des pièces d'un seul pot.",
+      "point_offer_max": "Votre offre va jusqu'au solde disponible de votre plus gros pot.",
+      "point_next_jar": "La sortie du CoinJoin va dans le pot suivant (après Elderberry, retour à Apricot). La monnaie et les frais gagnés restent dans le même pot.",
+      "point_rotation": "Avec le temps, vos sats tournent entre les pots ; les pots ne sont jamais mélangés entre eux.",
+      "point_even_jars": "Un pot plus gros peut servir des CoinJoins plus gros. Répartis à parts égales entre les pots, les mêmes sats donnent une offre maximale plus petite.",
+      "point_no_moves": "Ne déplacez pas de pièces entre pots sans CoinJoin : une transaction ordinaire les relie.",
+      "point_available": "« Disponible » exclut les pièces gelées et l'obligation de fidélité.",
+      "point_jar0": "Les dépôts ordinaires du pot 0 (Apricot) ne sont combinés dans un CoinJoin que si l'interrupteur du pot 0 ci-dessus est activé."
+    }
   },
   "sidebar": {
     "title": "Jam",

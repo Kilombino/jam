@@ -909,7 +909,18 @@
       }
     },
     "alert_no_fidelity_bond_title": "Sin bono de fidelidad nadie aceptará tu oferta",
-    "alert_no_fidelity_bond_description": "En Bitcoin BLAKE2b los takers solo eligen makers que tienen un bono de fidelidad. Crea uno aquí abajo para ganar: bloquea las monedas que metas en él hasta la fecha que elijas, y no se pueden mover antes."
+    "alert_no_fidelity_bond_description": "En Bitcoin BLAKE2b los takers solo eligen makers que tienen un bono de fidelidad. Crea uno aquí abajo para ganar: bloquea las monedas que metas en él hasta la fecha que elijas, y no se pueden mover antes.",
+    "jars_explainer": {
+      "title": "¿Cómo usa Earn mis botes?",
+      "point_one_jar": "Cada CoinJoin usa monedas de un solo bote.",
+      "point_offer_max": "Tu oferta llega hasta el saldo disponible de tu bote más grande.",
+      "point_next_jar": "La salida del CoinJoin va al bote siguiente (después de Elderberry vuelve a Apricot). El cambio y la comisión que ganas se quedan en el mismo bote.",
+      "point_rotation": "Con el tiempo los sats van rotando por los botes; los botes nunca se juntan entre sí.",
+      "point_even_jars": "Un bote más grande puede atender CoinJoins más grandes. Repartidos a partes iguales entre los botes, los mismos sats dan una oferta máxima menor.",
+      "point_no_moves": "No muevas monedas entre botes sin un CoinJoin: una transacción normal las vincula.",
+      "point_available": "«Disponible» no cuenta las monedas congeladas ni el bono de fidelidad.",
+      "point_jar0": "Los depósitos normales del bote 0 (Apricot) solo se juntan en un CoinJoin si el interruptor del bote 0 de arriba está activado."
+    }
   },
   "cheatsheet": {
     "title": "La chuleta",
