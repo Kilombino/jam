@@ -1,6 +1,7 @@
 import { useMemo, useState, type ComponentProps } from 'react'
-import { InfoIcon } from 'lucide-react'
+import { AlertTriangleIcon, InfoIcon } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { jarBadgeVariant } from '@/components/ui/badge-variants'
 import { Balance } from '@/components/ui/jam/Balance'
@@ -16,6 +17,7 @@ import { Dialog, DialogTitle, DialogContent, DialogDescription, DialogFooter, Di
 import { Address } from '../ui/jam/Address'
 import { Spinner } from '../ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
+import { md0MergeInputUtxos } from './collaborativeSend'
 import { estimateMaxCollaboratorFee, useMiningFeeText, type EstimateMaxCollaboratorFeeResult } from './feeEstimate'
 import type { SendFormValues } from './types'
 
@@ -65,11 +67,14 @@ export default function PaymentConfirmDialog({
   // The utxos pinned when "Sweep" was clicked, resolved back to the jar entries
   // so they can be shown with address and value. An id without a match is still
   // listed, since it is part of what gets spent either way.
+  // JoinBlaket: with "Combine these coins anyway", the jar 0 coins spent together.
+  const md0MergeIds = useMemo(() => md0MergeInputUtxos(values), [values])
   const sweepUtxos = useMemo(() => {
-    if (values.amount?.isSweep !== true) return []
+    const ids = values.amount?.isSweep === true ? values.amount.sweepUtxos : md0MergeIds
+    if (ids === undefined) return []
     const utxosById = new Map<string, Utxo>((meta.availableUtxos ?? []).map((utxo) => [utxo.utxo, utxo]))
-    return values.amount.sweepUtxos.map((utxoId) => ({ utxoId, utxo: utxosById.get(utxoId) }))
-  }, [values.amount, meta.availableUtxos])
+    return ids.map((utxoId) => ({ utxoId, utxo: utxosById.get(utxoId) }))
+  }, [values.amount, md0MergeIds, meta.availableUtxos])
 
   const miningFeeText = useMiningFeeText({
     feeConfigValues: {
@@ -115,6 +120,12 @@ export default function PaymentConfirmDialog({
             )}
           </DialogDescription>
         </DialogHeader>
+        {md0MergeIds !== undefined && (
+          <Alert variant="warning" data-testid="confirm-md0-merge">
+            <AlertTriangleIcon />
+            <AlertDescription>{t('send.confirm_send_modal.text_md0_merge')}</AlertDescription>
+          </Alert>
+        )}
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-1 md:grid-cols-5">
           <div className="col-span-1 font-semibold md:text-right">{t('send.confirm_send_modal.label_source_jar')}</div>

@@ -548,6 +548,7 @@
     },
     "confirm_send_modal": {
       "title": "Confirm payment",
+      "text_md0_merge": "Combining jar 0 coins: all the coins below are spent together and become publicly linked as one owner's.",
       "label_amount": "Amount",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "The exact transaction amount can only be calculated by JoinMarket at the point when the transaction is made.",
@@ -610,6 +611,11 @@
       "immature": "{{amount}} sats are not counted yet: they need {{confirmations}} confirmations.",
       "too_much": "Too much for one CoinJoin from this jar: send at most {{max}} sats.",
       "too_much_md0": "Too much for one CoinJoin from this jar (unmixed coins are not combined): send at most {{max}} sats, or consolidate first by sending the coins to yourself without CoinJoin.",
+      "md0_merge_label": "Combine these coins anyway",
+      "md0_merge_warning": "Ticked, this CoinJoin spends all your selected coins of this jar together, even for a small amount (handy to consolidate them). That links them publicly: anyone can see in the transaction that they belong to the same owner, so the CoinJoin gives them less privacy. Fidelity bonds are never included. The safer way is to move deposits to other jars with CoinJoins first.",
+      "md0_merge_all_coins": "All {{coins}} selected coins of this jar ({{total}} sats) will be spent together; the change comes back to this jar.",
+      "md0_merge_young": "Not included yet: {{coins}} coin(s) with fewer than {{confirmations}} confirmations.",
+      "md0_merge_unsupported": "Your JoinBlaket engine cannot combine them yet (it needs 0.45.0-xbt2 or later), so the usual limit of this jar applies.",
       "near_limit": "Close to the limit: with the mining fee (about {{fee}} sats) and the makers' fees this may not fit. Up to {{max}} sats is safe."
     },
     "maker_liquidity": {

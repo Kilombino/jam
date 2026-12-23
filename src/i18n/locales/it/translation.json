@@ -239,6 +239,7 @@
     "button_clear_sweep": "Pulire",
     "confirm_send_modal": {
       "title": "Conferma pagamento",
+      "text_md0_merge": "Unione di monete del barattolo 0: tutte le monete qui sotto vengono spese insieme e risultano pubblicamente collegate allo stesso proprietario.",
       "label_amount": "Importo",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "L'importo esatto della transazione può essere calcolato da JoinMarket solo nel momento in cui la transazione viene creata.",
@@ -296,6 +297,11 @@
       "immature": "{{amount}} sats non contano ancora: servono {{confirmations}} conferme.",
       "too_much": "Troppo per un CoinJoin da questo barattolo: invia al massimo {{max}} sats.",
       "too_much_md0": "Troppo per un CoinJoin da questo barattolo (le monete non mescolate non vengono unite): invia al massimo {{max}} sats o consolida prima inviando le monete a te stesso senza CoinJoin.",
+      "md0_merge_label": "Unisci comunque queste monete",
+      "md0_merge_warning": "Se selezionato, questo CoinJoin spende insieme tutte le monete selezionate di questo barattolo, anche per un importo piccolo (utile per consolidarle). Questo le collega pubblicamente: chiunque può vedere nella transazione che appartengono allo stesso proprietario, quindi il CoinJoin offre loro meno privacy. I Fidelity Bond non vengono mai inclusi. La via più sicura è spostare prima i depositi in altri barattoli con dei CoinJoin.",
+      "md0_merge_all_coins": "Tutte le {{coins}} monete selezionate di questo barattolo ({{total}} sats) verranno spese insieme; il resto torna in questo barattolo.",
+      "md0_merge_young": "Non ancora incluse: {{coins}} moneta/e con meno di {{confirmations}} conferme.",
+      "md0_merge_unsupported": "Il tuo motore JoinBlaket non può ancora unirle (serve 0.45.0-xbt2 o successivo), quindi vale il limite abituale di questo barattolo.",
       "near_limit": "Vicino al limite: con la commissione di mining (circa {{fee}} sats) e quelle dei maker potrebbe non bastare. Fino a {{max}} sats è sicuro."
     },
     "maker_liquidity": {

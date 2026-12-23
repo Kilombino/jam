@@ -215,6 +215,11 @@
       "immature": "{{amount}} sats ne comptent pas encore : il leur faut {{confirmations}} confirmations.",
       "too_much": "Trop pour un CoinJoin depuis ce pot : envoyez au plus {{max}} sats.",
       "too_much_md0": "Trop pour un CoinJoin depuis ce pot (les pièces non mélangées ne sont pas combinées) : envoyez au plus {{max}} sats ou consolidez d'abord en vous envoyant les pièces sans CoinJoin.",
+      "md0_merge_label": "Combiner ces pièces quand même",
+      "md0_merge_warning": "Cochée, ce CoinJoin dépense ensemble toutes les pièces sélectionnées de ce pot, même pour un petit montant (pratique pour les consolider). Cela les relie publiquement : tout le monde peut voir dans la transaction qu'elles appartiennent au même propriétaire, donc le CoinJoin leur offre moins de confidentialité. Les Fidelity Bonds ne sont jamais inclus. Le plus sûr est de déplacer d'abord les dépôts vers d'autres pots avec des CoinJoins.",
+      "md0_merge_all_coins": "Les {{coins}} pièces sélectionnées de ce pot ({{total}} sats) seront dépensées ensemble ; la monnaie revient dans ce pot.",
+      "md0_merge_young": "Pas encore incluses : {{coins}} pièce(s) avec moins de {{confirmations}} confirmations.",
+      "md0_merge_unsupported": "Votre moteur JoinBlaket ne peut pas encore les combiner (il faut 0.45.0-xbt2 ou plus récent), donc la limite habituelle de ce pot s'applique.",
       "near_limit": "Proche de la limite : avec les frais de minage (environ {{fee}} sats) et ceux des makers, cela peut ne pas passer. Jusqu'à {{max}} sats, c'est sûr."
     },
     "maker_liquidity": {

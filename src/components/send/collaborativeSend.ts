@@ -52,6 +52,21 @@ export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSe
   }
 }
 
+/** Whether this send carries the jar 0 merge opt-in (collaborative, jar 0, not a sweep, ticked). */
+export const isMd0MergeOptIn = (data: {
+  source?: { fromJar?: number }
+  amount?: { isSweep?: boolean }
+  isCoinJoin?: boolean
+  allowMd0Merge?: boolean
+}) =>
+  data.allowMd0Merge === true && data.isCoinJoin === true && data.source?.fromJar === 0 && data.amount?.isSweep !== true
+
+/** JoinBlaket: the jar 0 coins this send spends together, or `undefined` without the opt-in. */
+export const md0MergeInputUtxos = (data: SendFormValues): string[] | undefined =>
+  isMd0MergeOptIn(data) && data.md0MergeUtxos !== undefined && data.md0MergeUtxos.length > 0
+    ? data.md0MergeUtxos
+    : undefined
+
 export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinRequest => {
   const sourceJarIndex = ensureInteger(data.source?.fromJar, 'Invalid source jar.')
   if (sourceJarIndex < 0) {
@@ -88,6 +103,7 @@ export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinR
     counterparties,
     destination: address,
     txfee,
-    input_utxos: data.amount.isSweep ? data.amount.sweepUtxos : undefined,
+    // JoinBlaket: with "Combine these coins anyway", exactly the selected jar 0 coins.
+    input_utxos: data.amount.isSweep ? data.amount.sweepUtxos : md0MergeInputUtxos(data),
   }
 }

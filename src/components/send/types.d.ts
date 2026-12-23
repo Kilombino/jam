@@ -38,4 +38,16 @@ export interface SendFormValues {
   isCoinJoin: boolean
   numCollaborators?: number
   txFee: TxFeeFormValues['txFee']
+  /**
+   * JoinBlaket: the user's explicit opt-in to combine jar 0 coins that did not
+   * come from a CoinJoin in this collaborative send. Off by default; only
+   * offered while jar 0's limit (`md0_no_merge`) applies.
+   */
+  allowMd0Merge?: boolean
+  /**
+   * JoinBlaket: with `allowMd0Merge`, every selected coin of jar 0 (unfrozen,
+   * never a fidelity bond, confirmed enough), as `txid:vout`. Sent as
+   * `input_utxos`, so the CoinJoin spends exactly all of them together.
+   */
+  md0MergeUtxos?: string[]
 }

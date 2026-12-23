@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { TX_FEE_UNITS } from '@/lib/feeConfig'
-import { buildCollaborativeSendRequest, buildNonCollaborativeSendRequest } from './collaborativeSend'
+import {
+  buildCollaborativeSendRequest,
+  buildNonCollaborativeSendRequest,
+  isMd0MergeOptIn,
+  md0MergeInputUtxos,
+} from './collaborativeSend'
 import type { SendFormValues } from './types'
 
 const validAddress = 'bcrt1qrnz0thqslhxu86th069r9j6y7ldkgs2tzgf5wx' // regtest eater address
@@ -250,5 +255,53 @@ describe('buildNonCollaborativeSendRequest', () => {
         },
       } as unknown as SendFormValues),
     ).toThrow('Invalid amount given for sweep.')
+  })
+})
+
+describe('JoinBlaket: jar 0 merge opt-in', () => {
+  const coins = ['a'.repeat(64) + ':0', 'b'.repeat(64) + ':1', 'c'.repeat(64) + ':0']
+
+  it('sends no input set by default nor when unticked', () => {
+    expect(buildCollaborativeSendRequest(baseValues()).input_utxos).toBeUndefined()
+    expect(
+      buildCollaborativeSendRequest({ ...baseValues(), allowMd0Merge: false, md0MergeUtxos: coins }).input_utxos,
+    ).toBeUndefined()
+  })
+
+  it('spends exactly all the selected jar 0 coins when ticked, whatever the amount', () => {
+    const request = buildCollaborativeSendRequest({ ...baseValues(), allowMd0Merge: true, md0MergeUtxos: coins })
+    expect(request).toMatchObject({ mixdepth: 0, amount_sats: 100_000, input_utxos: coins })
+    expect(request).not.toHaveProperty('allow_mixdepth_zero_merge')
+  })
+
+  it('falls back to automatic selection without coins (e.g. an engine before 0.45.0-xbt2)', () => {
+    expect(buildCollaborativeSendRequest({ ...baseValues(), allowMd0Merge: true }).input_utxos).toBeUndefined()
+    expect(
+      buildCollaborativeSendRequest({ ...baseValues(), allowMd0Merge: true, md0MergeUtxos: [] }).input_utxos,
+    ).toBeUndefined()
+  })
+
+  it('is never used from another jar, for a sweep or without CoinJoin', () => {
+    expect(
+      buildCollaborativeSendRequest({
+        ...baseValues(),
+        source: { fromJar: 1 },
+        allowMd0Merge: true,
+        md0MergeUtxos: coins,
+      }).input_utxos,
+    ).toBeUndefined()
+    const sweepUtxos = ['d'.repeat(64) + ':0']
+    expect(
+      buildCollaborativeSendRequest({
+        ...baseValues(),
+        amount: { isSweep: true, amount: undefined, sweepAmount: 5_000, sweepUtxos },
+        allowMd0Merge: true,
+        md0MergeUtxos: coins,
+      }).input_utxos,
+    ).toEqual(sweepUtxos)
+    expect(md0MergeInputUtxos({ ...baseValues(), isCoinJoin: false, allowMd0Merge: true, md0MergeUtxos: coins })).toBe(
+      undefined,
+    )
+    expect(isMd0MergeOptIn({ ...baseValues(), isCoinJoin: false, allowMd0Merge: true })).toBe(false)
   })
 })

@@ -23,6 +23,7 @@ const h = vi.hoisted(() => {
     orderbookError: false,
     orderbookData: undefined as { offers: unknown[]; fidelitybonds: unknown[] } | undefined,
     maxCoinjoin: undefined as Record<string, unknown> | undefined,
+    maxCoinjoinMerged: undefined as Record<string, unknown> | undefined,
     maxCoinjoinCalls: [] as { parameters: Record<string, unknown>; enabled: boolean }[],
   }
 })
@@ -30,7 +31,9 @@ const h = vi.hoisted(() => {
 vi.mock('@/hooks/useTakerOutcome', () => ({
   useMaxCoinjoin: (_wallet: string, parameters: Record<string, unknown>, enabled: boolean) => {
     h.maxCoinjoinCalls.push({ parameters, enabled })
-    return { data: enabled ? h.maxCoinjoin : undefined }
+    if (!enabled) return { data: undefined }
+    const explicit = Array.isArray(parameters.inputUtxos) && parameters.inputUtxos.length > 0
+    return { data: explicit ? (h.maxCoinjoinMerged ?? h.maxCoinjoin) : h.maxCoinjoin }
   },
 }))
 
@@ -146,6 +149,19 @@ const readDebugAmountValues = (): { isSweep?: boolean; sweepUtxos?: string[] } =
 }
 
 const submitButton = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!
+const md0MergeOptIn = () => screen.getByLabelText('send.max_coinjoin.md0_merge_label')
+const coin = (tag: string, extra: Record<string, unknown> = {}) => ({
+  utxo: tag.repeat(64) + ':0',
+  value: 300_000,
+  confirmations: 10,
+  frozen: false,
+  locktime: undefined,
+  ...extra,
+})
+const readMd0MergeUtxos = () => {
+  const valuesJson = screen.getByText('values:').nextElementSibling?.textContent ?? '{}'
+  return (JSON.parse(valuesJson) as { md0MergeUtxos?: string[] }).md0MergeUtxos
+}
 
 const selectJar0AndType = async (amount: string) => {
   fireEvent.click(screen.getByText('Jar 0'))
@@ -187,12 +203,12 @@ describe('SendForm', () => {
     txFee: { txFeeUnit: 'blocks', txFeeInBlocks: 3, txFeeInSatsPerVbyte: undefined },
   } as unknown as JamFeeConfigValues
 
-  const renderForm = (extra?: { disabled?: boolean; debug?: boolean }) =>
+  const renderForm = (extra?: { disabled?: boolean; debug?: boolean; jars?: Jar[] }) =>
     render(
       <SendForm
         onSubmit={vi.fn()}
         walletFileName="test.jmdat"
-        jars={mockJars}
+        jars={extra?.jars ?? mockJars}
         walletBalanceSummary={mockBalanceSummary}
         addressSummary={mockAddressSummary}
         feeConfigValues={mockFeeConfigValues}
@@ -211,6 +227,7 @@ describe('SendForm', () => {
     h.orderbookError = false
     h.orderbookData = undefined
     h.maxCoinjoin = undefined
+    h.maxCoinjoinMerged = undefined
     h.maxCoinjoinCalls = []
   })
 
@@ -561,7 +578,7 @@ describe('SendForm', () => {
       h.maxCoinjoin = md0Max
       renderForm()
       await selectJar0AndType('100000')
-      const lastCall = h.maxCoinjoinCalls.at(-1)
+      const lastCall = h.maxCoinjoinCalls.findLast((it) => it.parameters.inputUtxos === undefined)
       expect(lastCall?.enabled).toBe(true)
       expect(lastCall?.parameters.mixdepth).toBe(0)
       expect(screen.getByTestId('max-coinjoin-hint')).toBeInTheDocument()
@@ -585,6 +602,92 @@ describe('SendForm', () => {
       await selectJar0AndType('297000')
       expect(screen.getByText(/send\.max_coinjoin\.near_limit/)).toBeInTheDocument()
       expect(submitButton()).toBeEnabled()
+    })
+
+    describe('combining jar 0 coins (explicit opt-in)', () => {
+      const deposits = [coin('a'), coin('b'), coin('c')]
+      const jarsWithCoins = [
+        {
+          ...mockJars[0],
+          utxos: [
+            ...deposits,
+            coin('d', { frozen: true }), // not selected in coin control
+            coin('e', { locktime: 1_700_000_000, value: 5_000_000 }), // fidelity bond (expired)
+            coin('f', { confirmations: 2 }), // too young for a CoinJoin
+          ],
+        },
+        mockJars[1],
+      ] as unknown as Jar[]
+      const depositIds = deposits.map((it) => it.utxo)
+      const mergedMax = {
+        ...md0Max,
+        max_selectable: 900_000,
+        max_sendable: 898_000,
+        limited_by: 'balance',
+        merge_restricted: false,
+        eligible_count: 3,
+        eligible_value: 900_000,
+        input_count: 3,
+      }
+
+      it('is offered, unticked, with the privacy warning while jar 0 is limited', async () => {
+        h.maxCoinjoin = md0Max
+        renderForm({ jars: jarsWithCoins, debug: true })
+        await selectJar0AndType('354414')
+        expect(screen.getByTestId('md0-merge-opt-in')).toBeInTheDocument()
+        expect(md0MergeOptIn()).not.toBeChecked()
+        expect(screen.getByText('send.max_coinjoin.md0_merge_warning')).toBeInTheDocument()
+        // the explicit-input max is only asked for once ticked
+        expect(h.maxCoinjoinCalls.at(-1)?.parameters.inputUtxos).toEqual(depositIds)
+        expect(h.maxCoinjoinCalls.at(-1)?.enabled).toBe(false)
+        expect(readMd0MergeUtxos()).toBeUndefined()
+        expect(submitButton()).toBeDisabled()
+      })
+
+      it('when ticked, pins exactly the selected coins (no frozen, bond or young coin) and their max', async () => {
+        h.maxCoinjoin = md0Max
+        h.maxCoinjoinMerged = mergedMax
+        renderForm({ jars: jarsWithCoins, debug: true })
+        await selectJar0AndType('100000')
+        fireEvent.click(md0MergeOptIn())
+        await flushActUpdates()
+        expect(md0MergeOptIn()).toBeChecked()
+        const explicitCall = h.maxCoinjoinCalls.findLast((it) => it.enabled && it.parameters.inputUtxos !== undefined)
+        expect(explicitCall?.parameters.inputUtxos).toEqual(depositIds)
+        await waitFor(() => expect(readMd0MergeUtxos()).toEqual(depositIds))
+        expect(screen.getByTestId('md0-merge-all-coins')).toHaveTextContent('send.max_coinjoin.md0_merge_all_coins')
+        expect(screen.getByTestId('md0-merge-young')).toBeInTheDocument()
+
+        fireEvent.change(screen.getByPlaceholderText('send.placeholder_amount_input'), { target: { value: '600000' } })
+        await flushActUpdates()
+        expect(screen.queryByTestId('max-coinjoin-too-much')).not.toBeInTheDocument()
+        expect(submitButton()).toBeEnabled()
+
+        fireEvent.click(md0MergeOptIn())
+        await flushActUpdates()
+        await waitFor(() => expect(readMd0MergeUtxos()).toBeUndefined())
+        expect(submitButton()).toBeDisabled()
+      })
+
+      it('keeps the usual limit with an engine before 0.45.0-xbt2 (no input_count)', async () => {
+        h.maxCoinjoin = md0Max
+        h.maxCoinjoinMerged = undefined // the old engine ignores input_utxos
+        renderForm({ jars: jarsWithCoins, debug: true })
+        await selectJar0AndType('354414')
+        fireEvent.click(md0MergeOptIn())
+        await flushActUpdates()
+        expect(screen.getByTestId('md0-merge-unsupported')).toBeInTheDocument()
+        expect(screen.getByTestId('max-coinjoin-too-much')).toHaveTextContent('send.max_coinjoin.too_much_md0')
+        expect(readMd0MergeUtxos()).toBeUndefined()
+        expect(submitButton()).toBeDisabled()
+      })
+
+      it('is not offered when jar 0 is not limited by its no-merge rule', async () => {
+        h.maxCoinjoin = { ...md0Max, limited_by: 'balance', merge_restricted: true }
+        renderForm({ jars: jarsWithCoins })
+        await selectJar0AndType('100000')
+        expect(screen.queryByTestId('md0-merge-opt-in')).not.toBeInTheDocument()
+      })
     })
 
     it('does not ask for a send without CoinJoin', async () => {

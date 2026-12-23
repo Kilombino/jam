@@ -279,6 +279,7 @@
     },
     "confirm_send_modal": {
       "title": "確認付款",
+      "text_md0_merge": "正在合併罐子 0 的幣：下面列出的所有幣會一起花掉，並被公開關聯為同一擁有者。",
       "label_amount": "金額",
       "text_sweep_balance": "掃空（<1></1>）",
       "text_sweep_info_popover": "確切的交易金額只能在執行交易時通過 JoinMarket 計算。",
@@ -336,6 +337,11 @@
       "immature": "{{amount}} sats 暫不計入：需要 {{confirmations}} 個確認。",
       "too_much": "超出此罐子一次 CoinJoin 的上限：最多傳送 {{max}} sats。",
       "too_much_md0": "超出此罐子一次 CoinJoin 的上限（未混合的幣不會合併）：最多傳送 {{max}} sats，或先不使用 CoinJoin 把幣傳給自己進行合併。",
+      "md0_merge_label": "仍然合併這些幣",
+      "md0_merge_warning": "勾選後，這次 CoinJoin 會把此罐子中所有選中的幣一起花掉，即使金額很小（便於合併它們）。這會公開關聯這些幣：任何人都能在交易中看出它們屬於同一擁有者，因此 CoinJoin 為它們提供的隱私更少。保證金永遠不會包含在內。更安全的做法是先透過 CoinJoin 把存款轉到其他罐子。",
+      "md0_merge_all_coins": "此罐子中選中的全部 {{coins}} 個幣（{{total}} sats）將一起花掉；找零會回到此罐子。",
+      "md0_merge_young": "暫未包含：{{coins}} 個確認數少於 {{confirmations}} 的幣。",
+      "md0_merge_unsupported": "你的 JoinBlaket 引擎還不能合併它們（需要 0.45.0-xbt2 或更高版本），因此仍適用此罐子的常規上限。",
       "near_limit": "接近上限：加上礦工費（約 {{fee}} sats）和 maker 手續費可能不夠。{{max}} sats 以內是安全的。"
     },
     "maker_liquidity": {

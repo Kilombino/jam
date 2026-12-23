@@ -30,6 +30,7 @@ const FORM_INPUT_DEFAULT_VALUES: Partial<SendFormValues> = {
   amount: undefined,
   isCoinJoin: true,
   numCollaborators: undefined,
+  allowMd0Merge: false,
   txFee: {
     txFeeUnit: TX_FEE_UNITS.BLOCKS,
     txFeeInBlocks: undefined,
@@ -146,6 +147,8 @@ export const createSendFormSchema = (
           })
           .required(),
         isCoinJoin: yup.boolean().default(true).required(),
+        allowMd0Merge: yup.boolean().default(false),
+        md0MergeUtxos: yup.array().of(yup.string().required()).optional(),
         numCollaborators: yup.number().when('isCoinJoin', {
           is: (val: boolean) => val === true,
           then: (schema) =>

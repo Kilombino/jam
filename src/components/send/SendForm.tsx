@@ -44,6 +44,7 @@ import { Switch } from '../ui/switch'
 import JarSelectorDialog from './JarSelectorDialog'
 import { MakerLiquidityWarning } from './MakerLiquidityWarning'
 import { MaxCoinjoinHint } from './MaxCoinjoinHint'
+import { Md0MergeOptIn } from './Md0MergeOptIn'
 import { SendCoinjoinPreconditionAlert } from './SendCoinjoinPreconditionAlert'
 import {
   createSendFormSchema,
@@ -53,7 +54,7 @@ import {
   toSendFormDefaultValues,
 } from './SendForm.schema'
 import { TxFeeForm } from './TxFeeForm'
-import { txFeeRequestValue } from './collaborativeSend'
+import { isMd0MergeOptIn, txFeeRequestValue } from './collaborativeSend'
 import { estimateMaxCollaboratorFee } from './feeEstimate'
 import type { SendFormValues } from './types'
 
@@ -201,6 +202,7 @@ export function SendForm({
   const isSweep = useWatch({ control, name: 'amount.isSweep' })
   const isCoinJoin = useWatch({ control, name: 'isCoinJoin' })
   const collaboratorCount = useWatch({ control, name: 'numCollaborators' })
+  const allowMd0Merge = useWatch({ control, name: 'allowMd0Merge' })
 
   const {
     hasOrders,
@@ -292,6 +294,7 @@ export function SendForm({
         .join(','),
     [sourceJar],
   )
+  const maxCoinjoinEnabled = isCoinJoin === true && isSweep !== true && sourceJar !== undefined && !disabled
   const maxCoinjoinQuery = useMaxCoinjoin(
     walletFileName,
     {
@@ -300,9 +303,60 @@ export function SendForm({
       txfee: txFeeRequestValue(values.txFee),
       utxoKey: sourceJarUtxoKey,
     },
-    isCoinJoin === true && isSweep !== true && sourceJar !== undefined && !disabled,
+    maxCoinjoinEnabled,
   )
-  const maxCoinjoin = isCoinJoin === true && isSweep !== true ? maxCoinjoinQuery.data : undefined
+  const maxCoinjoinAuto = isCoinJoin === true && isSweep !== true ? maxCoinjoinQuery.data : undefined
+
+  // JoinBlaket: "Combine these coins anyway" (jar 0). Ticked, the CoinJoin spends
+  // exactly every selected coin of jar 0 (`input_utxos`): the unfrozen ones,
+  // never a fidelity bond, and only those with the confirmations a CoinJoin needs.
+  const md0MergeOptIn = isMd0MergeOptIn({
+    source: { fromJar: sourceJarIndex },
+    amount: { isSweep },
+    isCoinJoin,
+    allowMd0Merge,
+  })
+  const md0Merge = useMemo(() => {
+    const minConfirmations = maxCoinjoinAuto?.min_confirmations
+    if (sourceJarIndex !== 0 || minConfirmations === undefined) return { ids: [], total: 0, young: 0 }
+    const candidates = (sourceJar?.utxos ?? []).filter((utxo) => !utxo.frozen && !fb.utxo.isFidelityBond(utxo))
+    const inputs = candidates.filter((utxo) => utxo.confirmations >= minConfirmations)
+    return {
+      ids: inputs.map((utxo) => utxo.utxo),
+      total: inputs.reduce((sum, utxo) => sum + utxo.value, 0),
+      young: candidates.length - inputs.length,
+    }
+  }, [sourceJar, sourceJarIndex, maxCoinjoinAuto?.min_confirmations])
+  const maxCoinjoinMergedQuery = useMaxCoinjoin(
+    walletFileName,
+    {
+      mixdepth: sourceJarIndex,
+      counterparties: values.numCollaborators,
+      txfee: txFeeRequestValue(values.txFee),
+      utxoKey: sourceJarUtxoKey,
+      inputUtxos: md0Merge.ids,
+    },
+    maxCoinjoinEnabled && md0MergeOptIn && md0Merge.ids.length > 0,
+  )
+  const maxCoinjoinMerged = md0MergeOptIn ? maxCoinjoinMergedQuery.data : undefined
+  // An engine before 0.45.0-xbt2 ignores `input_utxos`: keep the usual jar 0 limit then.
+  const md0MergeUnsupported = maxCoinjoinMerged !== undefined && typeof maxCoinjoinMerged.input_count !== 'number'
+  const md0MergeActive = md0MergeOptIn && !md0MergeUnsupported && md0Merge.ids.length > 0
+  const maxCoinjoin = md0MergeActive ? maxCoinjoinMerged : maxCoinjoinAuto
+  // Offered while jar 0's no-merge rule limits the CoinJoin, and kept once ticked.
+  const showMd0MergeOptIn =
+    isCoinJoin === true &&
+    isSweep !== true &&
+    sourceJarIndex === 0 &&
+    (allowMd0Merge === true || maxCoinjoinAuto?.limited_by === 'md0_no_merge')
+  // The opt-in is per send: it goes back off when the source jar or the send type changes.
+  useEffect(() => {
+    setValue('allowMd0Merge', false)
+  }, [setValue, sourceJarIndex, isCoinJoin, isSweep])
+  const md0MergeIdsKey = md0Merge.ids.join(',')
+  useEffect(() => {
+    setValue('md0MergeUtxos', md0MergeActive && md0MergeIdsKey !== '' ? md0MergeIdsKey.split(',') : undefined)
+  }, [setValue, md0MergeActive, md0MergeIdsKey])
   const amountAsNumber = values.amount?.amount === undefined ? undefined : Number(values.amount.amount)
   const amountTooLargeForCoinjoin = maxCoinjoinVerdict(maxCoinjoin, amountAsNumber) === 'too_much'
   // JoinBlaket: each maker must cover the whole amount alone (warning only, see MakerLiquidityWarning)
@@ -632,6 +686,18 @@ export function SendForm({
               {errors.amount?.isSweep?.message ? <FieldError>{errors.amount.isSweep.message}</FieldError> : null}
               {maxCoinjoin && sourceJar && (
                 <MaxCoinjoinHint data={maxCoinjoin} amount={amountAsNumber} jarName={sourceJar.name} />
+              )}
+              {showMd0MergeOptIn && (
+                <Md0MergeOptIn
+                  checked={allowMd0Merge === true}
+                  disabled={disabled || isSubmitting}
+                  onCheckedChange={(checked) => setValue('allowMd0Merge', checked)}
+                  coinCount={md0Merge.ids.length}
+                  coinTotal={md0Merge.total}
+                  youngCount={md0Merge.young}
+                  minConfirmations={maxCoinjoinAuto?.min_confirmations}
+                  unsupported={md0MergeOptIn && md0MergeUnsupported}
+                />
               )}
               {isCoinJoin === true && (
                 <MakerLiquidityWarning

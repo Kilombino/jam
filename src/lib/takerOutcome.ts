@@ -40,6 +40,12 @@ export interface MaxCoinjoinXbt {
   estimated_tx_fee: number
   max_maker_fee_abs: number
   max_maker_fee_rel: number
+  /**
+   * Set (JoinBlaket 0.45.0-xbt2+) when the estimate is for an explicit input
+   * set (`input_utxos`): how many inputs the CoinJoin spends. An older engine
+   * ignores `input_utxos` and leaves this out.
+   */
+  input_count?: number | null
 }
 
 export const TERMINAL_TAKER_STATUSES = ['complete', 'failed', 'cancelled'] as const

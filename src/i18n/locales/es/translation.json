@@ -550,6 +550,7 @@
     },
     "confirm_send_modal": {
       "title": "Confirmar pago",
+      "text_md0_merge": "Juntando monedas del bote 0: todas las monedas de abajo se gastan juntas y quedan enlazadas a la vista de todos como del mismo dueño.",
       "label_amount": "Importe",
       "text_sweep_balance": "Vaciar (<1></1>)",
       "text_sweep_info_popover": "JoinMarket solo puede calcular el importe exacto en el momento de hacer la transacción.",
@@ -617,6 +618,11 @@
       "immature": "{{amount}} sats aún no cuentan: necesitan {{confirmations}} confirmaciones.",
       "too_much": "Demasiado para un CoinJoin desde este bote: envía como mucho {{max}} sats.",
       "too_much_md0": "Demasiado para un CoinJoin desde este bote (no se juntan monedas sin mezclar): envía como mucho {{max}} sats o junta antes las monedas enviándotelas a ti mismo sin CoinJoin.",
+      "md0_merge_label": "Juntar estas monedas de todos modos",
+      "md0_merge_warning": "Marcado, este CoinJoin gasta juntas todas las monedas seleccionadas de este bote, aunque el importe sea pequeño (sirve para consolidarlas). Eso las enlaza a la vista de todos: cualquiera verá en la transacción que son del mismo dueño, así que el CoinJoin les da menos privacidad. Los bonos de fidelidad nunca se incluyen. Lo más seguro es pasar antes los depósitos a otros botes con CoinJoins.",
+      "md0_merge_all_coins": "Se gastarán juntas las {{coins}} monedas seleccionadas de este bote ({{total}} sats); el cambio vuelve a este bote.",
+      "md0_merge_young": "Aún no se incluyen: {{coins}} moneda(s) con menos de {{confirmations}} confirmaciones.",
+      "md0_merge_unsupported": "Tu motor JoinBlaket todavía no puede juntarlas (necesita 0.45.0-xbt2 o posterior), así que se aplica el límite habitual de este bote.",
       "near_limit": "Cerca del límite: con la comisión de minería (unos {{fee}} sats) y las de los makers puede no caber. Hasta {{max}} sats va seguro."
     },
     "maker_liquidity": {

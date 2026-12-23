@@ -36,6 +36,11 @@ export interface MaxCoinjoinQueryParameters {
   txfee?: number
   /** Changes when the jar's coins change (new coins, frozen, confirmations). */
   utxoKey?: string
+  /**
+   * An explicit input set (`txid:vout`): the max for a CoinJoin spending
+   * exactly these coins, as the request with the same `input_utxos` does.
+   */
+  inputUtxos?: string[]
 }
 
 /**
@@ -49,8 +54,10 @@ export const useMaxCoinjoin = (
 ) => {
   const client = useApiClient()
   const { mixdepth, counterparties, txfee, utxoKey } = parameters
+  const inputUtxos =
+    parameters.inputUtxos !== undefined && parameters.inputUtxos.length > 0 ? parameters.inputUtxos : undefined
   return useQuery({
-    queryKey: [walletFileName, 'xbt-max-coinjoin', mixdepth, counterparties, txfee, utxoKey],
+    queryKey: [walletFileName, 'xbt-max-coinjoin', mixdepth, counterparties, txfee, utxoKey, inputUtxos?.join(',')],
     queryFn: async () => {
       const { data } = await client.get<{ 200: MaxCoinjoinXbt }, unknown, true>({
         url: '/api/v1/wallet/{walletname}/taker/max-coinjoin',
@@ -59,6 +66,7 @@ export const useMaxCoinjoin = (
           mixdepth,
           counterparties: counterparties ?? 1,
           ...(txfee !== undefined && txfee > 0 ? { txfee } : {}),
+          ...(inputUtxos !== undefined ? { input_utxos: inputUtxos } : {}),
         },
         throwOnError: true,
       })

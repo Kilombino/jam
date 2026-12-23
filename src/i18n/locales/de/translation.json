@@ -279,6 +279,7 @@
     },
     "confirm_send_modal": {
       "title": "Zahlung freigeben",
+      "text_md0_merge": "Münzen aus Glas 0 werden kombiniert: Alle unten aufgeführten Münzen werden zusammen ausgegeben und öffentlich als Eigentum desselben Besitzers verknüpft.",
       "label_amount": "Betrag",
       "text_sweep_balance": "Sweep (<1></1>)",
       "text_sweep_info_popover": "Der exakte Transaktionsbetrag kann nur von JoinMarket zum Transaktionszeitpunkt berechnet werden.",
@@ -336,6 +337,11 @@
       "immature": "{{amount}} sats zählen noch nicht: sie brauchen {{confirmations}} Bestätigungen.",
       "too_much": "Zu viel für einen CoinJoin aus diesem Glas: sende höchstens {{max}} sats.",
       "too_much_md0": "Zu viel für einen CoinJoin aus diesem Glas (ungemischte Münzen werden nicht kombiniert): sende höchstens {{max}} sats oder konsolidiere zuerst, indem du die Münzen ohne CoinJoin an dich selbst sendest.",
+      "md0_merge_label": "Diese Münzen trotzdem kombinieren",
+      "md0_merge_warning": "Aktiviert gibt dieser CoinJoin alle ausgewählten Münzen dieses Glases zusammen aus, auch bei einem kleinen Betrag (praktisch zum Konsolidieren). Das verknüpft sie öffentlich: Jeder kann in der Transaktion sehen, dass sie demselben Besitzer gehören, daher bietet der CoinJoin ihnen weniger Privatsphäre. Fidelity Bonds werden nie einbezogen. Sicherer ist es, Einzahlungen zuerst mit CoinJoins in andere Gläser zu verschieben.",
+      "md0_merge_all_coins": "Alle {{coins}} ausgewählten Münzen dieses Glases ({{total}} sats) werden zusammen ausgegeben; das Wechselgeld kommt in dieses Glas zurück.",
+      "md0_merge_young": "Noch nicht dabei: {{coins}} Münze(n) mit weniger als {{confirmations}} Bestätigungen.",
+      "md0_merge_unsupported": "Deine JoinBlaket-Engine kann sie noch nicht kombinieren (dafür braucht es 0.45.0-xbt2 oder neuer), daher gilt das übliche Limit dieses Glases.",
       "near_limit": "Nahe am Limit: mit der Mining-Gebühr (etwa {{fee}} sats) und den Maker-Gebühren passt es eventuell nicht. Bis {{max}} sats ist sicher."
     },
     "maker_liquidity": {

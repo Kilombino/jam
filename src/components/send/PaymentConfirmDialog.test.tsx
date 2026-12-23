@@ -247,4 +247,47 @@ describe('PaymentConfirmDialog', () => {
 
     expect(screen.queryByText(/send\.confirm_send_modal\.label_utxos/u)).not.toBeInTheDocument()
   })
+
+  it('says a CoinJoin combines jar 0 coins and lists all of them', () => {
+    const ids = ['aaaa', 'bbbb', 'cccc'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
+    const values: SendFormValues = {
+      ...baseValues,
+      isCoinJoin: true,
+      numCollaborators: 1,
+      allowMd0Merge: true,
+      md0MergeUtxos: ids,
+    }
+
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={values}
+        meta={{
+          feeConfigValues,
+          sourceJar,
+          availableUtxos: ids.map((utxo, i) => makeUtxo({ utxo, address: `bcrt1q${i}`, value: 300_000 })),
+        }}
+      />,
+    )
+
+    expect(screen.getByTestId('confirm-md0-merge')).toHaveTextContent('send.confirm_send_modal.text_md0_merge')
+    expect(screen.getByText('send.confirm_send_modal.label_utxos:{"count":3}')).toBeInTheDocument()
+    expect(screen.getAllByText('balance:300000')).toHaveLength(3)
+  })
+
+  it('has no jar 0 line without the opt-in', () => {
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={{ ...baseValues, isCoinJoin: true, numCollaborators: 1, md0MergeUtxos: ['x:0'] }}
+        meta={{ feeConfigValues, sourceJar }}
+      />,
+    )
+
+    expect(screen.queryByTestId('confirm-md0-merge')).not.toBeInTheDocument()
+  })
 })
