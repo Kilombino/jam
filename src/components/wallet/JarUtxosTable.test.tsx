@@ -100,6 +100,33 @@ describe('JarUtxosTable', () => {
     expect(screen.getByText(/"utxo": "txid-c:2"/u)).toBeInTheDocument()
   })
 
+  it('expands details without submitting an enclosing form', () => {
+    // Radix Checkbox measures its hidden form input when inside a <form>.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+
+    render(
+      <form onSubmit={onSubmit}>
+        <JarUtxosTable tableEntries={[firstEntry]} pinnedEntries={[]} />
+      </form>,
+    )
+
+    const detailsButton = screen.getByRole('button', { name: 'jar_details.utxo_list.row_button_details' })
+    expect(detailsButton).toHaveAttribute('type', 'button')
+
+    fireEvent.click(detailsButton)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByText(/"utxo": "txid-a:0"/u)).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
   it('selects related UTXOs from the same address and reports selection changes', async () => {
     const user = userEvent.setup()
     const onRowSelectionChange = vi.fn()
