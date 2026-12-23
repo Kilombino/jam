@@ -50,4 +50,19 @@ export interface SendFormValues {
    * `input_utxos`, so the CoinJoin spends exactly all of them together.
    */
   md0MergeUtxos?: string[]
+  /**
+   * JoinBlaket: direct (non-collaborative) send that combines coins of several
+   * jars on purpose. Off by default; offered only when the engine advertises
+   * `xbt_multi_jar_direct_send`.
+   */
+  allowMultiJar?: boolean
+  /** JoinBlaket: the other jars to spend from, besides `source.fromJar`. */
+  multiJarIndexes?: JarIndex[]
+  /**
+   * JoinBlaket: with `allowMultiJar`, every unfrozen, confirmed, non-bond coin
+   * of the chosen jars (`txid:vout`), all spent together (`input_utxos`).
+   */
+  multiJarUtxos?: string[]
+  /** JoinBlaket: the jar that gets the change: the lowest jar of the inputs. */
+  multiJarChangeJar?: JarIndex
 }

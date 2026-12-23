@@ -299,10 +299,11 @@
       "text_miner_fee_in_targeted_blocks_other": "Schätzung für Bestätigung in den nächsten {{ count }} Blocken",
       "label_coins_spent_one": "Ausgegebener Coin",
       "label_coins_spent_other": "Ausgegebene Coins ({{ count }})",
-      "text_coins_spent_hint": "Genau diese Coins des Glases werden ausgegeben (die Inputs). Der Empfänger oben erhält den Betrag abzüglich der Mining-Gebühr.",
+      "text_coins_spent_hint": "Genau diese Coins werden ausgegeben (die Inputs). Der Empfänger oben erhält den Betrag abzüglich der Mining-Gebühr.",
       "text_coin_not_spendable": "eingefroren: nicht ausgebbar",
       "text_coins_changed_one": "{{count}} dieser Coins wurde inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
-      "text_coins_changed_other": "{{count}} dieser Coins wurden inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst."
+      "text_coins_changed_other": "{{count}} dieser Coins wurden inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
+      "text_multi_jar": "Coins aus mehreren Gläsern werden kombiniert ({{jars}}): Sie werden öffentlich als Coins eines Besitzers verknüpft."
     },
     "confirm_abort_modal": {
       "title": "Zahlung abbrechen",
@@ -367,7 +368,13 @@
     "toast_coin_selection_applied_one": "Auswahl übernommen: {{count}} Coin ausgewählt. Die übrigen Coins dieses Glases ({{frozen}}) sind eingefroren und werden nicht ausgegeben.",
     "toast_coin_selection_applied_other": "Auswahl übernommen: {{count}} Coins ausgewählt. Die übrigen Coins dieses Glases ({{frozen}}) sind eingefroren und werden nicht ausgegeben.",
     "toast_coin_selection_applied_all_one": "Auswahl übernommen: Der Coin dieses Glases kann ausgegeben werden; keiner ist eingefroren.",
-    "toast_coin_selection_applied_all_other": "Auswahl übernommen: Alle {{count}} Coins dieses Glases können ausgegeben werden; keiner ist eingefroren."
+    "toast_coin_selection_applied_all_other": "Auswahl übernommen: Alle {{count}} Coins dieses Glases können ausgegeben werden; keiner ist eingefroren.",
+    "multi_jar": {
+      "label": "Coins aus mehreren Gläsern kombinieren",
+      "warning": "Eine Transaktion mit Coins aus mehreren Gläsern zeigt öffentlich, dass sie alle demselben Besitzer gehören. Das hebt die Trennung durch die Gläser auf, und spätere CoinJoins machen das nicht rückgängig. Nutze es nur, um bewusst zu konsolidieren. Alle nicht eingefrorenen, bestätigten Coins der gewählten Gläser werden zusammen ausgegeben; Fidelity Bonds sind nie dabei.",
+      "label_jars": "Auch ausgeben aus:",
+      "summary": "{{coins}} Coins ({{total}} sats) werden zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}."
+    }
   },
   "receive": {
     "title": "Empfangen",

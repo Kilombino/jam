@@ -52,6 +52,7 @@ const FORM_INPUT_DEFAULT_VALUES: Partial<SendFormValues> = {
   isCoinJoin: true,
   numCollaborators: undefined,
   allowMd0Merge: false,
+  allowMultiJar: false,
   txFee: {
     txFeeUnit: TX_FEE_UNITS.BLOCKS,
     txFeeInBlocks: undefined,
@@ -170,6 +171,10 @@ export const createSendFormSchema = (
         isCoinJoin: yup.boolean().default(true).required(),
         allowMd0Merge: yup.boolean().default(false),
         md0MergeUtxos: yup.array().of(yup.string().required()).optional(),
+        allowMultiJar: yup.boolean().default(false),
+        multiJarIndexes: yup.array().of(yup.number().required()).optional(),
+        multiJarUtxos: yup.array().of(yup.string().required()).optional(),
+        multiJarChangeJar: yup.number().optional(),
         numCollaborators: yup.number().when('isCoinJoin', {
           is: (val: boolean) => val === true,
           then: (schema) =>
@@ -216,7 +221,15 @@ export const createSendFormSchema = (
         const sourceJar = jars.find((it) => it.jarIndex === root.source.fromJar)
         if (!sourceJar) return true
 
-        const available = sourceJar.balanceSummary.calculatedAvailableBalanceInSats
+        // JoinBlaket: a multi-jar send spends every pinned coin of the chosen jars.
+        const multiJarIds = new Set(root.allowMultiJar === true && !root.isCoinJoin ? (root.multiJarUtxos ?? []) : [])
+        const available =
+          multiJarIds.size > 0
+            ? jars
+                .flatMap((jar) => jar.utxos)
+                .filter((utxo) => multiJarIds.has(utxo.utxo))
+                .reduce((sum, utxo) => sum + utxo.value, 0)
+            : sourceJar.balanceSummary.calculatedAvailableBalanceInSats
         if (root.amount.amount <= available) return true
 
         return new yup.ValidationError(

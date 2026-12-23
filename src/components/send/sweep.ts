@@ -1,7 +1,7 @@
 import type { Jar } from '@/context/JamWalletInfoContext'
 import type { Utxo } from '@/hooks/useQueryUtxos'
 import * as fb from '@/lib/fidelityBondUtils'
-import type { AmountSats } from '@/types/global'
+import type { AmountSats, JarIndex } from '@/types/global'
 
 /**
  * JoinBlaket: whether a coin can be part of a Send page sweep. Frozen coins are
@@ -10,34 +10,57 @@ import type { AmountSats } from '@/types/global'
  */
 export const isSweepableUtxo = (utxo: Utxo) => !utxo.frozen && !fb.utxo.isFidelityBond(utxo)
 
+/** A multi-jar send also needs confirmed coins (the engine refuses unconfirmed ones there). */
+const isMultiJarSpendableUtxo = (utxo: Utxo) => isSweepableUtxo(utxo) && utxo.confirmations >= 1
+
+export interface SweepOptions {
+  /** Coins of several jars (multi-jar direct send): confirmed coins only. */
+  multiJar?: boolean
+}
+
 export interface SweepSelection {
   /** The exact coins (`txid:vout`) a sweep spends, sent as `input_utxos`. */
   ids: string[]
   /** The sum of their values: the amount shown for the sweep. */
   amount: AmountSats
-  /** Frozen coins of the jar (bonds aside): they are not spent and stay frozen. */
+  /** Frozen coins of the jar(s) (bonds aside): they are not spent and stay frozen. */
   frozenCount: number
   frozenAmount: AmountSats
+  /** The jars the spent coins come from, ascending. */
+  jarIndexes: JarIndex[]
 }
 
-/** What "Sweep" spends from `jar` right now: every unfrozen coin that is not a bond. */
-export const sweepSelection = (jar: Jar | undefined): SweepSelection => {
-  const utxos = jar?.utxos ?? []
-  const spent = utxos.filter((utxo) => isSweepableUtxo(utxo))
+const asJars = (jars: Jar | Jar[] | undefined): Jar[] => {
+  if (jars === undefined) return []
+  return Array.isArray(jars) ? jars : [jars]
+}
+
+/** What "Sweep" spends from the jar(s) right now: every unfrozen coin that is not a bond. */
+export const sweepSelection = (jars: Jar | Jar[] | undefined, options: SweepOptions = {}): SweepSelection => {
+  const spendable = options.multiJar === true ? isMultiJarSpendableUtxo : isSweepableUtxo
+  const ordered = asJars(jars).toSorted((a, b) => a.jarIndex - b.jarIndex)
+  const utxos = ordered.flatMap((jar) => jar.utxos)
+  const spent = utxos.filter((utxo) => spendable(utxo))
   const kept = utxos.filter((utxo) => utxo.frozen && !fb.utxo.isFidelityBond(utxo))
   return {
     ids: spent.map((utxo) => utxo.utxo),
     amount: spent.reduce((sum, utxo) => sum + (utxo.value ?? 0), 0),
     frozenCount: kept.length,
     frozenAmount: kept.reduce((sum, utxo) => sum + (utxo.value ?? 0), 0),
+    jarIndexes: ordered.filter((jar) => jar.utxos.some((utxo) => spendable(utxo))).map((jar) => jar.jarIndex),
   }
 }
 
-/** The pinned sweep coins that can no longer be spent (frozen since, a bond, or gone from the jar). */
-export const unspendableSweepUtxos = (jar: Jar | undefined, ids: string[] | undefined): string[] => {
-  const byId = new Map<string, Utxo>((jar?.utxos ?? []).map((utxo) => [utxo.utxo, utxo]))
+/** The pinned coins that can no longer be spent (frozen since, a bond, or gone from the jar(s)). */
+export const unspendableSweepUtxos = (
+  jars: Jar | Jar[] | undefined,
+  ids: string[] | undefined,
+  options: SweepOptions = {},
+): string[] => {
+  const spendable = options.multiJar === true ? isMultiJarSpendableUtxo : isSweepableUtxo
+  const byId = new Map<string, Utxo>(asJars(jars).flatMap((jar) => jar.utxos.map((utxo) => [utxo.utxo, utxo] as const)))
   return (ids ?? []).filter((id) => {
     const utxo = byId.get(id)
-    return utxo === undefined || !isSweepableUtxo(utxo)
+    return utxo === undefined || !spendable(utxo)
   })
 }

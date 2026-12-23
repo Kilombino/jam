@@ -260,11 +260,12 @@
       "label_coins_spent_one": "Moeda gasta",
       "label_coins_spent_many": "Moedas gastas ({{ count }})",
       "label_coins_spent_other": "Moedas gastas ({{ count }})",
-      "text_coins_spent_hint": "São gastas exatamente estas moedas do pote (as entradas). O destinatário acima recebe o valor menos a taxa de mineração.",
+      "text_coins_spent_hint": "São gastas exatamente estas moedas (as entradas). O destinatário acima recebe o valor menos a taxa de mineração.",
       "text_coin_not_spendable": "congelada: não pode ser gasta",
       "text_coins_changed_one": "{{count}} destas moedas foi congelada ou gasta nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
       "text_coins_changed_many": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
-      "text_coins_changed_other": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar."
+      "text_coins_changed_other": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
+      "text_multi_jar": "Combinando moedas de vários potes ({{jars}}): elas ficam vinculadas publicamente como de um mesmo dono."
     },
     "confirm_abort_modal": {
       "title": "Cancelar pagamento",
@@ -332,7 +333,13 @@
     "toast_coin_selection_applied_other": "Seleção aplicada: {{count}} moedas selecionadas. As outras moedas deste pote ({{frozen}}) ficam congeladas e não serão gastas.",
     "toast_coin_selection_applied_all_one": "Seleção aplicada: a moeda deste pote pode ser gasta; nenhuma está congelada.",
     "toast_coin_selection_applied_all_many": "Seleção aplicada: todas as {{count}} moedas deste pote podem ser gastas; nenhuma está congelada.",
-    "toast_coin_selection_applied_all_other": "Seleção aplicada: todas as {{count}} moedas deste pote podem ser gastas; nenhuma está congelada."
+    "toast_coin_selection_applied_all_other": "Seleção aplicada: todas as {{count}} moedas deste pote podem ser gastas; nenhuma está congelada.",
+    "multi_jar": {
+      "label": "Combinar moedas de vários potes",
+      "warning": "Uma transação com moedas de vários potes mostra publicamente que todas pertencem ao mesmo dono. Isso desfaz a separação que os potes dão, e CoinJoins posteriores não a recuperam. Use só para consolidar de propósito. Todas as moedas descongeladas e confirmadas dos potes escolhidos são gastas juntas; fidelity bonds nunca são incluídos.",
+      "label_jars": "Gastar também de:",
+      "summary": "{{coins}} moedas ({{total}} sats) são gastas juntas. Se houver troco, ele volta para {{jar}}."
+    }
   },
   "receive": {
     "title": "Receber",

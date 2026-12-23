@@ -24,6 +24,7 @@ import {
   useWalletBalanceSummary,
 } from '@/context/JamWalletInfoContext'
 import { useApiClient } from '@/hooks/useApiClient'
+import { useFeatures } from '@/hooks/useFeatures'
 import { useFeeConfigValidation } from '@/hooks/useFeeConfigValidation'
 import { useJmConfig } from '@/hooks/useJmConfig'
 import type { UtxoId } from '@/hooks/useQueryUtxos'
@@ -52,6 +53,7 @@ import {
   buildCollaborativeSendRequest,
   buildNonCollaborativeSendRequest,
   md0MergeInputUtxos,
+  multiJarInputUtxos,
 } from './collaborativeSend'
 import { unspendableSweepUtxos } from './sweep'
 import type { SendFormValues } from './types'
@@ -119,6 +121,8 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
   const { addressSummary } = useAddressSummary()
   const { walletBalanceSummary } = useWalletBalanceSummary()
   const { jars } = useJars()
+  // JoinBlaket: multi-jar direct sends need an engine that advertises them
+  const { isFeatureSupported } = useFeatures()
 
   const sourceJar = useMemo(() => {
     if (sourceJarIndex === undefined) return
@@ -362,8 +366,12 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
     // engine would refuse it ("Input UTXO … is frozen"). The form re-pins the
     // sweep as soon as the jar changes, so this only guards a change that lands
     // while the confirmation is open.
-    const pinned = data.amount.isSweep === true ? data.amount.sweepUtxos : md0MergeInputUtxos(data)
-    const unspendable = unspendableSweepUtxos(sourceJar, pinned)
+    const multiJarIds = multiJarInputUtxos(data)
+    const pinned = data.amount.isSweep === true ? data.amount.sweepUtxos : (multiJarIds ?? md0MergeInputUtxos(data))
+    const unspendable =
+      multiJarIds !== undefined
+        ? unspendableSweepUtxos(jars, pinned, { multiJar: true })
+        : unspendableSweepUtxos(sourceJar, pinned)
     if (unspendable.length > 0) {
       toast.error(t('send.confirm_send_modal.text_coins_changed', { count: unspendable.length }))
       return
@@ -439,6 +447,7 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
             sourceJar,
             destinationJar,
             destinationInSourceJar: isDestinationInSourceJar(addressSummary, sendFromValuesAwaitingConfirmation),
+            jars,
           }}
           debug={isDeveloperMode}
         />
@@ -622,6 +631,7 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
                 waitForUtxosToBeSpent.length > 0
               }
               debug={isDeveloperMode}
+              multiJarSupported={isFeatureSupported('xbt_multi_jar_direct_send') === true}
               onSourceJarChange={setSourceJarIndex}
               onSourceJarClicked={onOpenUtxoSelector}
               sourceJarLabelButton={(errors) => {

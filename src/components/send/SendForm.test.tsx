@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import type { AddressSummary, Jar } from '@/context/JamWalletInfoContext'
 import type { BalanceSummary } from '@/lib/balanceSummary'
@@ -170,6 +170,37 @@ const readSweep = () => {
     .amount
 }
 const jarWith = (base: Jar[], utxos: Record<string, unknown>[]) => [{ ...base[0], utxos }, base[1]] as unknown as Jar[]
+
+const readMulti = () => {
+  const valuesJson = screen.getByText('values:').nextElementSibling?.textContent ?? '{}'
+  return JSON.parse(valuesJson) as {
+    multiJarUtxos?: string[]
+    multiJarChangeJar?: number
+    amount?: { sweepUtxos?: string[]; sweepAmount?: number }
+  }
+}
+
+const directSendFromJar1 = async () => {
+  fireEvent.click(screen.getByText('Jar 1'))
+  fireEvent.click(screen.getByText('send.sending_options'))
+  await flushActUpdates()
+  fireEvent.click(screen.getByLabelText('send.toggle_coinjoin'))
+  await flushActUpdates()
+}
+
+const threeJars = (mockJars: Jar[]) =>
+  [
+    {
+      ...mockJars[0],
+      utxos: [
+        coin('a', { value: 100_000 }),
+        coin('b', { value: 5_000_000, locktime: '2020-01-01 00:00:00' }), // expired bond: never
+        coin('f', { value: 70_000, frozen: true }),
+      ],
+    },
+    { ...mockJars[1], utxos: [coin('c', { value: 200_000 }), coin('d', { value: 1_000, confirmations: 0 })] },
+    { ...mockJars[1], jarIndex: 2, name: 'Jar 2', utxos: [coin('e', { value: 300_000 })] },
+  ] as unknown as Jar[]
 
 const selectJar0AndType = async (amount: string) => {
   fireEvent.click(screen.getByText('Jar 0'))
@@ -448,6 +479,67 @@ describe('SendForm', () => {
       await waitFor(() => expect(readSweep()?.isSweep).toBe(false))
       expect(readSweep()?.sweepUtxos).toBeUndefined()
       expect(document.querySelector('#btn-sweep-trigger')).not.toBeEnabled()
+    })
+  })
+
+  describe('JoinBlaket: direct send with coins of several jars', () => {
+    const renderMulti = (multiJarSupported: boolean) =>
+      render(
+        <SendForm
+          onSubmit={vi.fn()}
+          walletFileName="test.jmdat"
+          jars={threeJars(mockJars)}
+          walletBalanceSummary={mockBalanceSummary}
+          addressSummary={mockAddressSummary}
+          feeConfigValues={mockFeeConfigValues}
+          multiJarSupported={multiJarSupported}
+          debug
+        />,
+      )
+
+    it('is not offered for a CoinJoin nor by an engine without the feature', async () => {
+      renderMulti(true)
+      fireEvent.click(screen.getByText('Jar 1'))
+      await flushActUpdates()
+      expect(screen.queryByTestId('multi-jar-opt-in')).not.toBeInTheDocument()
+
+      cleanup()
+      renderMulti(false)
+      await directSendFromJar1()
+      expect(screen.queryByTestId('multi-jar-opt-in')).not.toBeInTheDocument()
+    })
+
+    it('pins every unfrozen confirmed coin of the chosen jars, never a bond, change to the lowest jar', async () => {
+      renderMulti(true)
+      await directSendFromJar1()
+      fireEvent.click(screen.getByLabelText('send.multi_jar.label'))
+      await flushActUpdates()
+      expect(screen.getByText('send.multi_jar.warning')).toBeInTheDocument()
+      // only the source jar so far (its confirmed coin)
+      expect(readMulti()).toMatchObject({ multiJarUtxos: [coin('c').utxo], multiJarChangeJar: 1 })
+
+      fireEvent.click(screen.getByTestId('multi-jar-jar-0'))
+      fireEvent.click(screen.getByTestId('multi-jar-jar-2'))
+      await flushActUpdates()
+      expect(readMulti()).toMatchObject({
+        multiJarUtxos: [coin('a').utxo, coin('c').utxo, coin('e').utxo],
+        multiJarChangeJar: 0,
+      })
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('send.multi_jar.summary')
+
+      // sweep = the same coins, their sum
+      fireEvent.click(document.querySelector('#btn-sweep-trigger')!)
+      await waitFor(() =>
+        expect(readMulti().amount).toMatchObject({
+          sweepUtxos: [coin('a').utxo, coin('c').utxo, coin('e').utxo],
+          sweepAmount: 600_000,
+        }),
+      )
+
+      // unticking goes back to a plain send
+      fireEvent.click(screen.getByLabelText('send.multi_jar.label'))
+      await flushActUpdates()
+      expect(readMulti().multiJarUtxos).toBeUndefined()
     })
   })
 

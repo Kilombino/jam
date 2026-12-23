@@ -24,7 +24,26 @@ export const txFeeRequestValue = (txFee: Partial<SendFormValues['txFee']> | unde
 
 const txFeeValueForRequest = (data: SendFormValues): number | undefined => txFeeRequestValue(data.txFee)
 
-export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSendRequest => {
+/**
+ * JoinBlaket: the coins of a multi-jar direct send (several jars combined on
+ * purpose), or undefined when this send is not one.
+ */
+export const multiJarInputUtxos = (data: {
+  isCoinJoin?: boolean
+  allowMultiJar?: boolean
+  multiJarUtxos?: string[]
+}): string[] | undefined =>
+  data.isCoinJoin !== true &&
+  data.allowMultiJar === true &&
+  data.multiJarUtxos !== undefined &&
+  data.multiJarUtxos.length > 0
+    ? data.multiJarUtxos
+    : undefined
+
+/** The direct-send body, with JoinBlaket's `multi_jar` (inputs from several jars, engine ≥ 0.45.0-xbt4). */
+export type DirectSendRequestXbt = DirectSendRequest & { multi_jar?: boolean }
+
+export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSendRequestXbt => {
   if (data.amount === undefined) {
     throw new Error('Cannot trigger non-collaborative transaction: Invalid amount given.')
   }
@@ -42,6 +61,21 @@ export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSe
   }
 
   const txfee = txFeeValueForRequest(data)
+  const multiJarUtxos = multiJarInputUtxos(data)
+  if (multiJarUtxos !== undefined) {
+    if (data.multiJarChangeJar === undefined) {
+      throw new Error('Cannot trigger non-collaborative transaction: Missing change jar for coins of several jars.')
+    }
+    // Every coin of the chosen jars is spent; a sweep pins the very same set.
+    return {
+      amount_sats: data.amount.isSweep === true ? 0 : data.amount.amount,
+      destination: normalizeBitcoinAddress(data.destination.address),
+      mixdepth: data.multiJarChangeJar,
+      txfee,
+      input_utxos: data.amount.isSweep === true ? data.amount.sweepUtxos : multiJarUtxos,
+      multi_jar: true,
+    }
+  }
 
   return {
     amount_sats: data.amount.isSweep === true ? 0 : data.amount.amount,

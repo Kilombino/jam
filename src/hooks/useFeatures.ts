@@ -4,7 +4,8 @@ import { fetchFeatures } from '@/lib/api/jam'
 import { authStore } from '@/store/authStore'
 import { useDeveloperMode } from '@/store/jamSettingsStore'
 
-type SupportedFeature = 'logs' // add on demand
+// JoinBlaket: `xbt_multi_jar_direct_send` = direct sends with coins of several jars
+type SupportedFeature = 'logs' | 'xbt_multi_jar_direct_send' // add on demand
 
 type FeatureItem = {
   name: string

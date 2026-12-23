@@ -260,11 +260,12 @@
       "label_coins_spent_one": "Moneta spesa",
       "label_coins_spent_many": "Monete spese ({{ count }})",
       "label_coins_spent_other": "Monete spese ({{ count }})",
-      "text_coins_spent_hint": "Vengono spese esattamente queste monete del barattolo (gli input). Il destinatario sopra riceve l'importo meno la commissione di mining.",
+      "text_coins_spent_hint": "Vengono spese esattamente queste monete (gli input). Il destinatario sopra riceve l'importo meno la commissione di mining.",
       "text_coin_not_spendable": "congelata: non spendibile",
       "text_coins_changed_one": "{{count}} di queste monete è stata congelata o spesa nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
       "text_coins_changed_many": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
-      "text_coins_changed_other": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere."
+      "text_coins_changed_other": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
+      "text_multi_jar": "Combinazione di monete di più barattoli ({{jars}}): diventano collegate pubblicamente come di un unico proprietario."
     },
     "confirm_abort_modal": {
       "title": "Interrompi pagamento",
@@ -332,7 +333,13 @@
     "toast_coin_selection_applied_other": "Selezione applicata: {{count}} monete selezionate. Le altre monete di questo barattolo ({{frozen}}) sono congelate e non verranno spese.",
     "toast_coin_selection_applied_all_one": "Selezione applicata: la moneta di questo barattolo si può spendere; nessuna è congelata.",
     "toast_coin_selection_applied_all_many": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata.",
-    "toast_coin_selection_applied_all_other": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata."
+    "toast_coin_selection_applied_all_other": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata.",
+    "multi_jar": {
+      "label": "Combina monete di più barattoli",
+      "warning": "Una transazione con monete di più barattoli mostra pubblicamente che appartengono tutte allo stesso proprietario. Questo annulla la separazione data dai barattoli, e i CoinJoin successivi non la ripristinano. Usalo solo per consolidare di proposito. Tutte le monete non congelate e confermate dei barattoli scelti vengono spese insieme; i fidelity bond non vengono mai inclusi.",
+      "label_jars": "Spendi anche da:",
+      "summary": "{{coins}} monete ({{total}} sats) vengono spese insieme. L'eventuale resto torna a {{jar}}."
+    }
   },
   "receive": {
     "title": "Ricevi",

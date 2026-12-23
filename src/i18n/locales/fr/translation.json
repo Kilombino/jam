@@ -238,11 +238,12 @@
       "label_coins_spent_one": "Pièce dépensée",
       "label_coins_spent_many": "Pièces dépensées ({{ count }})",
       "label_coins_spent_other": "Pièces dépensées ({{ count }})",
-      "text_coins_spent_hint": "Exactement ces pièces du pot sont dépensées (les entrées). Le destinataire ci-dessus reçoit le montant moins les frais de minage.",
+      "text_coins_spent_hint": "Exactement ces pièces sont dépensées (les entrées). Le destinataire ci-dessus reçoit le montant moins les frais de minage.",
       "text_coin_not_spendable": "gelée : non dépensable",
       "text_coins_changed_one": "{{count}} de ces pièces a été gelée ou dépensée entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
       "text_coins_changed_many": "{{count}} de ces pièces ont été gelées ou dépensées entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
-      "text_coins_changed_other": "{{count}} de ces pièces ont été gelées ou dépensées entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser."
+      "text_coins_changed_other": "{{count}} de ces pièces ont été gelées ou dépensées entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
+      "text_multi_jar": "Combinaison de pièces de plusieurs pots ({{jars}}) : elles deviennent publiquement liées à un même propriétaire."
     },
     "text_frozen_coins_hint_one": "{{count}} pièce gelée de ce pot ({{amount}} sats) n'est pas dépensée et reste gelée après l'envoi. Pour la dépenser, dégelez-la dans « Select UTXOs » ou dans les détails du pot.",
     "text_frozen_coins_hint_many": "{{count}} pièces gelées de ce pot ({{amount}} sats) ne sont pas dépensées et restent gelées après l'envoi. Pour les dépenser, dégelez-les dans « Select UTXOs » ou dans les détails du pot.",
@@ -252,7 +253,13 @@
     "toast_coin_selection_applied_other": "Sélection appliquée : {{count}} pièces sélectionnées. Les autres pièces de ce pot ({{frozen}}) sont gelées et ne seront pas dépensées.",
     "toast_coin_selection_applied_all_one": "Sélection appliquée : la pièce de ce pot peut être dépensée ; aucune n'est gelée.",
     "toast_coin_selection_applied_all_many": "Sélection appliquée : les {{count}} pièces de ce pot peuvent être dépensées ; aucune n'est gelée.",
-    "toast_coin_selection_applied_all_other": "Sélection appliquée : les {{count}} pièces de ce pot peuvent être dépensées ; aucune n'est gelée."
+    "toast_coin_selection_applied_all_other": "Sélection appliquée : les {{count}} pièces de ce pot peuvent être dépensées ; aucune n'est gelée.",
+    "multi_jar": {
+      "label": "Combiner des pièces de plusieurs pots",
+      "warning": "Une transaction avec des pièces de plusieurs pots montre publiquement qu'elles appartiennent toutes au même propriétaire. Cela annule la séparation que donnent les pots, et les CoinJoins suivants ne la rétablissent pas. À n'utiliser que pour consolider volontairement. Toutes les pièces non gelées et confirmées des pots choisis sont dépensées ensemble ; les obligations de fidélité ne sont jamais incluses.",
+      "label_jars": "Dépenser aussi depuis :",
+      "summary": "{{coins}} pièces ({{total}} sats) sont dépensées ensemble. La monnaie éventuelle revient à {{jar}}."
+    }
   },
   "receive": {
     "title": "Recevoir",

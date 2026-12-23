@@ -46,6 +46,7 @@ import JarSelectorDialog from './JarSelectorDialog'
 import { MakerLiquidityWarning } from './MakerLiquidityWarning'
 import { MaxCoinjoinHint } from './MaxCoinjoinHint'
 import { Md0MergeOptIn } from './Md0MergeOptIn'
+import { MultiJarOptIn } from './MultiJarOptIn'
 import { SatsAmountInput } from './SatsAmountInput'
 import { SendCoinjoinPreconditionAlert } from './SendCoinjoinPreconditionAlert'
 import {
@@ -133,6 +134,8 @@ interface SendFormProps {
   addressSummary: AddressSummary
   disabled?: boolean
   debug?: boolean
+  /** JoinBlaket: the engine takes direct sends with coins of several jars (`multi_jar`). */
+  multiJarSupported?: boolean
 }
 
 export function SendForm({
@@ -149,6 +152,7 @@ export function SendForm({
   walletBalanceSummary,
   addressSummary,
   debug,
+  multiJarSupported = false,
 }: SendFormProps) {
   const { t } = useTranslation()
 
@@ -199,6 +203,8 @@ export function SendForm({
   const isCoinJoin = useWatch({ control, name: 'isCoinJoin' })
   const collaboratorCount = useWatch({ control, name: 'numCollaborators' })
   const allowMd0Merge = useWatch({ control, name: 'allowMd0Merge' })
+  const allowMultiJar = useWatch({ control, name: 'allowMultiJar' })
+  const multiJarIndexes = useWatch({ control, name: 'multiJarIndexes' })
   // JoinBlaket: sending to an address of the source jar is allowed, with a warning
   const destinationInSourceJar = useMemo(
     () =>
@@ -266,7 +272,30 @@ export function SendForm({
   // source jar that is not a fidelity bond. While sweeping, the pinned amount and
   // coins follow it: freezing or unfreezing coins (Select UTXOs, jar details) or a
   // new transaction updates them, so they never include a coin frozen since.
-  const currentSweep = useMemo(() => sweepSelection(sourceJar), [sourceJar])
+  // JoinBlaket: a direct send can also combine coins of other jars, ticked on purpose.
+  const multiJarActive = multiJarSupported && isCoinJoin === false && allowMultiJar === true && sourceJar !== undefined
+  const multiJarJars = useMemo(() => {
+    if (!multiJarActive || sourceJar === undefined) return []
+    const extra = jars.filter((jar) => jar.jarIndex !== sourceJar.jarIndex && multiJarIndexes?.includes(jar.jarIndex))
+    return [sourceJar, ...extra]
+  }, [multiJarActive, sourceJar, jars, multiJarIndexes])
+  const currentSweep = useMemo(
+    () => (multiJarActive ? sweepSelection(multiJarJars, { multiJar: true }) : sweepSelection(sourceJar)),
+    [multiJarActive, multiJarJars, sourceJar],
+  )
+  const multiJarIdsKey = multiJarActive ? currentSweep.ids.join(',') : ''
+  const multiJarChangeJar = multiJarActive ? currentSweep.jarIndexes[0] : undefined
+  useEffect(() => {
+    setValue('multiJarUtxos', multiJarIdsKey === '' ? undefined : multiJarIdsKey.split(','))
+    setValue('multiJarChangeJar', multiJarChangeJar)
+    // re-check "amount exceeds balance" against the new set, once an amount was typed
+    if (multiJarIdsKey !== '' && getValues('amount.amount') !== undefined) void trigger('amount.amount')
+  }, [setValue, getValues, trigger, multiJarIdsKey, multiJarChangeJar])
+  // The opt-in is per send: it goes back off for a CoinJoin or another source jar.
+  useEffect(() => {
+    setValue('allowMultiJar', false)
+    setValue('multiJarIndexes', [])
+  }, [setValue, sourceJarIndex, isCoinJoin])
   const currentSweepKey = currentSweep.ids.join(',')
   useEffect(() => {
     if (isSweep !== true) return
@@ -738,6 +767,20 @@ export function SendForm({
                   youngCount={md0Merge.young}
                   minConfirmations={maxCoinjoinAuto?.min_confirmations}
                   unsupported={md0MergeOptIn && md0MergeUnsupported}
+                />
+              )}
+              {multiJarSupported && isCoinJoin === false && sourceJar !== undefined && (
+                <MultiJarOptIn
+                  checked={allowMultiJar === true}
+                  disabled={disabled || isSubmitting}
+                  onCheckedChange={(checked) => setValue('allowMultiJar', checked)}
+                  jars={jars}
+                  sourceJarIndex={sourceJar.jarIndex}
+                  selectedJarIndexes={multiJarIndexes ?? []}
+                  onSelectedJarIndexesChange={(jarIndexes) => setValue('multiJarIndexes', jarIndexes)}
+                  coinCount={multiJarActive ? currentSweep.ids.length : 0}
+                  coinTotal={currentSweep.amount}
+                  changeJarName={jars.find((jar) => jar.jarIndex === multiJarChangeJar)?.name}
                 />
               )}
               {isCoinJoin === true && (

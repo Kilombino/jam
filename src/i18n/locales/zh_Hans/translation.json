@@ -298,9 +298,10 @@
       "text_miner_fee_in_targeted_blocks_one": "高优先级估计（下一个区块）",
       "text_miner_fee_in_targeted_blocks_other": "正在使用置入第{{ count }}个区块的估计",
       "label_coins_spent_other": "花费的币（{{ count }}）",
-      "text_coins_spent_hint": "正好花费罐子里的这些币（输入）。上面的收款人收到金额减去矿工费。",
+      "text_coins_spent_hint": "正好花费这些币（输入）。上面的收款人收到金额减去矿工费。",
       "text_coin_not_spendable": "已冻结：不能花费",
-      "text_coins_changed_other": "其中 {{count}} 枚币在此期间被冻结或花掉了，所以这笔付款不能按显示的内容发送。请关闭此对话框：金额现在跟随你可以花费的币。"
+      "text_coins_changed_other": "其中 {{count}} 枚币在此期间被冻结或花掉了，所以这笔付款不能按显示的内容发送。请关闭此对话框：金额现在跟随你可以花费的币。",
+      "text_multi_jar": "正在合并多个罐子的币（{{jars}}）：它们会被公开关联为同一个所有者。"
     },
     "confirm_abort_modal": {
       "title": "终止付款",
@@ -359,7 +360,13 @@
     },
     "text_frozen_coins_hint_other": "这个罐子里有 {{count}} 枚冻结的币（{{amount}} sats）不会被花费，发送后仍保持冻结。要花费它们，请在“Select UTXOs”或罐子详情中解冻。",
     "toast_coin_selection_applied_other": "已应用币选择：选中 {{count}} 枚币。这个罐子里的其他币（{{frozen}}）已冻结，不会被花费。",
-    "toast_coin_selection_applied_all_other": "已应用币选择：这个罐子里的全部 {{count}} 枚币都可以花费，没有冻结的币。"
+    "toast_coin_selection_applied_all_other": "已应用币选择：这个罐子里的全部 {{count}} 枚币都可以花费，没有冻结的币。",
+    "multi_jar": {
+      "label": "合并多个罐子里的币",
+      "warning": "一笔包含多个罐子里的币的交易会公开显示它们都属于同一个所有者。这会抵消罐子带来的分隔，之后的 CoinJoin 也无法挽回。只在有意整合时使用。所选罐子里所有未冻结、已确认的币会一起花费；忠诚保证金永远不会包含在内。",
+      "label_jars": "同时从这些罐子花费：",
+      "summary": "{{coins}} 枚币（{{total}} sats）会一起花费。如有找零，回到 {{jar}}。"
+    }
   },
   "receive": {
     "title": "接收",

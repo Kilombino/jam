@@ -293,6 +293,45 @@ describe('PaymentConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeDisabled()
   })
 
+  it('JoinBlaket: a multi-jar direct send warns and lists each coin with its jar', () => {
+    const ids = ['aaaa', 'cccc'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
+    const jar2: Jar = {
+      ...destinationJar,
+      jarIndex: 2,
+      name: 'Jar two',
+      utxos: [makeUtxo({ utxo: ids[1], address: 'bcrt1qtwo', value: 200_000, confirmations: 6 })],
+    }
+    const jar0: Jar = {
+      ...sourceJar,
+      utxos: [makeUtxo({ utxo: ids[0], address: 'bcrt1qzero', value: 100_000, confirmations: 6 })],
+    }
+    const values: SendFormValues = {
+      ...baseValues,
+      allowMultiJar: true,
+      multiJarIndexes: [2],
+      multiJarUtxos: ids,
+      multiJarChangeJar: 0,
+    }
+
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={values}
+        meta={{ feeConfigValues, sourceJar: jar0, jars: [jar0, destinationJar, jar2] }}
+      />,
+    )
+
+    expect(screen.getByTestId('confirm-multi-jar')).toHaveTextContent(
+      'send.confirm_send_modal.text_multi_jar:{"jars":"Source jar, Jar two"}',
+    )
+    expect(screen.getByText('send.confirm_send_modal.label_coins_spent:{"count":2}')).toBeInTheDocument()
+    expect(screen.getAllByTestId('confirm-coin-jar').map((it) => it.textContent)).toEqual(['Source jar', 'Jar two'])
+    expect(screen.queryByTestId('confirm-coin-unspendable')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeEnabled()
+  })
+
   it('says a CoinJoin combines jar 0 coins and lists all of them', () => {
     const ids = ['aaaa', 'bbbb', 'cccc'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
     const values: SendFormValues = {

@@ -17,7 +17,7 @@ import { Dialog, DialogTitle, DialogContent, DialogDescription, DialogFooter, Di
 import { Address } from '../ui/jam/Address'
 import { Spinner } from '../ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
-import { md0MergeInputUtxos } from './collaborativeSend'
+import { md0MergeInputUtxos, multiJarInputUtxos } from './collaborativeSend'
 import { estimateMaxCollaboratorFee, useMiningFeeText, type EstimateMaxCollaboratorFeeResult } from './feeEstimate'
 import { unspendableSweepUtxos } from './sweep'
 import type { SendFormValues } from './types'
@@ -52,6 +52,8 @@ type PaymentConfirmDialogProps = WithRequiredProperty<
     destinationJar?: Jar
     // JoinBlaket: the recipient is an address of the source jar (allowed, with a warning)
     destinationInSourceJar?: boolean
+    // JoinBlaket: every jar of the wallet, to show the coins of a multi-jar send
+    jars?: Jar[]
   }
   debug?: boolean
 }
@@ -80,15 +82,30 @@ export default function PaymentConfirmDialog({
   // Resolved against every coin of the source jar, so that a coin frozen since is
   // shown as such (the engine would refuse it) instead of as a bare `txid:vout`.
   const md0MergeIds = useMemo(() => md0MergeInputUtxos(values), [values])
+  const multiJarIds = useMemo(() => multiJarInputUtxos(values), [values])
   const sweepUtxos = useMemo(() => {
-    const ids = values.amount?.isSweep === true ? values.amount.sweepUtxos : md0MergeIds
+    const ids = values.amount?.isSweep === true ? values.amount.sweepUtxos : (multiJarIds ?? md0MergeIds)
     if (ids === undefined) return []
-    const utxosById = new Map<string, Utxo>(
-      [...meta.sourceJar.utxos, ...(meta.availableUtxos ?? [])].map((utxo) => [utxo.utxo, utxo]),
+    const lookupJars = multiJarIds !== undefined ? (meta.jars ?? [meta.sourceJar]) : [meta.sourceJar]
+    const jarByUtxo = new Map<string, Jar>(
+      lookupJars.flatMap((jar) => jar.utxos.map((utxo) => [utxo.utxo, jar] as const)),
     )
-    const unspendable = new Set(unspendableSweepUtxos(meta.sourceJar, ids))
-    return ids.map((utxoId) => ({ utxoId, utxo: utxosById.get(utxoId), unspendable: unspendable.has(utxoId) }))
-  }, [values.amount, md0MergeIds, meta.availableUtxos, meta.sourceJar])
+    const utxosById = new Map<string, Utxo>(
+      [...lookupJars.flatMap((jar) => jar.utxos), ...(meta.availableUtxos ?? [])].map((utxo) => [utxo.utxo, utxo]),
+    )
+    const unspendable = new Set(unspendableSweepUtxos(lookupJars, ids, { multiJar: multiJarIds !== undefined }))
+    return ids.map((utxoId) => ({
+      utxoId,
+      utxo: utxosById.get(utxoId),
+      jar: multiJarIds !== undefined ? jarByUtxo.get(utxoId) : undefined,
+      unspendable: unspendable.has(utxoId),
+    }))
+  }, [values.amount, md0MergeIds, multiJarIds, meta.availableUtxos, meta.sourceJar, meta.jars])
+  const multiJarNames = useMemo(() => {
+    if (multiJarIds === undefined) return []
+    const used = new Set(sweepUtxos.flatMap((it) => (it.jar ? [it.jar.jarIndex] : [])))
+    return (meta.jars ?? []).filter((jar) => used.has(jar.jarIndex)).map((jar) => jar.name)
+  }, [multiJarIds, sweepUtxos, meta.jars])
   const unspendableCount = sweepUtxos.filter((it) => it.unspendable).length
 
   const miningFeeText = useMiningFeeText({
@@ -146,6 +163,14 @@ export default function PaymentConfirmDialog({
             <AlertTriangleIcon />
             <AlertDescription>
               {t('send.confirm_send_modal.text_coins_changed', { count: unspendableCount })}
+            </AlertDescription>
+          </Alert>
+        )}
+        {multiJarIds !== undefined && (
+          <Alert variant="warning" data-testid="confirm-multi-jar">
+            <AlertTriangleIcon />
+            <AlertDescription>
+              {t('send.confirm_send_modal.text_multi_jar', { jars: multiJarNames.join(', ') })}
             </AlertDescription>
           </Alert>
         )}
@@ -209,8 +234,13 @@ export default function PaymentConfirmDialog({
                 {t('send.confirm_send_modal.label_coins_spent', { count: sweepUtxos.length })}
               </div>
               <div className="col-span-4 flex flex-col gap-1" data-testid="confirm-coins-spent">
-                {sweepUtxos.map(({ utxoId, utxo, unspendable }) => (
+                {sweepUtxos.map(({ utxoId, utxo, jar, unspendable }) => (
                   <div key={utxoId} className="flex flex-wrap items-center gap-x-2 gap-y-0">
+                    {jar !== undefined && (
+                      <Badge variant={jarBadgeVariant(jar.jarIndex)} data-testid="confirm-coin-jar">
+                        {jar.name}
+                      </Badge>
+                    )}
                     <span className="text-muted-foreground font-mono text-xs" title={utxoId}>
                       {shortOutpoint(utxoId)}
                     </span>

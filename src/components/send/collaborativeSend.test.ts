@@ -5,6 +5,7 @@ import {
   buildNonCollaborativeSendRequest,
   isMd0MergeOptIn,
   md0MergeInputUtxos,
+  multiJarInputUtxos,
 } from './collaborativeSend'
 import type { SendFormValues } from './types'
 
@@ -303,5 +304,59 @@ describe('JoinBlaket: jar 0 merge opt-in', () => {
       undefined,
     )
     expect(isMd0MergeOptIn({ ...baseValues(), isCoinJoin: false, allowMd0Merge: true })).toBe(false)
+  })
+})
+
+describe('JoinBlaket: direct send with coins of several jars', () => {
+  const ids = ['aa'.repeat(32) + ':0', 'cc'.repeat(32) + ':1', 'ee'.repeat(32) + ':0']
+  const multiJar = (extra: Partial<SendFormValues> = {}): SendFormValues => ({
+    ...baseValues(),
+    isCoinJoin: false,
+    numCollaborators: undefined,
+    source: { fromJar: 2 },
+    allowMultiJar: true,
+    multiJarIndexes: [0, 4],
+    multiJarUtxos: ids,
+    multiJarChangeJar: 0,
+    ...extra,
+  })
+
+  it('spends every pinned coin, flags multi_jar and sends the change to the lowest jar', () => {
+    expect(buildNonCollaborativeSendRequest(multiJar())).toEqual({
+      amount_sats: 100_000,
+      destination: validAddress,
+      mixdepth: 0,
+      txfee: undefined,
+      input_utxos: ids,
+      multi_jar: true,
+    })
+  })
+
+  it('sweeps the same pinned coins', () => {
+    const request = buildNonCollaborativeSendRequest(
+      multiJar({ amount: { isSweep: true, amount: undefined, sweepAmount: 300_000, sweepUtxos: ids } }),
+    )
+    expect(request).toMatchObject({ amount_sats: 0, input_utxos: ids, multi_jar: true, mixdepth: 0 })
+  })
+
+  it('is a plain single-jar send when unticked, for a CoinJoin or without coins', () => {
+    for (const values of [
+      multiJar({ allowMultiJar: false }),
+      multiJar({ multiJarUtxos: [] }),
+      multiJar({ isCoinJoin: true, numCollaborators: 4 }),
+    ]) {
+      expect(multiJarInputUtxos(values)).toBeUndefined()
+    }
+    const plain = buildNonCollaborativeSendRequest(multiJar({ allowMultiJar: false }))
+    expect(plain).not.toHaveProperty('multi_jar')
+    expect(plain).toMatchObject({ mixdepth: 2, input_utxos: undefined })
+    // a CoinJoin never carries it either
+    expect(buildCollaborativeSendRequest(multiJar({ isCoinJoin: true, numCollaborators: 4 }))).not.toHaveProperty(
+      'multi_jar',
+    )
+  })
+
+  it('needs the change jar', () => {
+    expect(() => buildNonCollaborativeSendRequest(multiJar({ multiJarChangeJar: undefined }))).toThrow(/change jar/u)
   })
 })
