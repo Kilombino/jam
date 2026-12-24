@@ -265,7 +265,8 @@
       "text_coins_changed_one": "{{count}} di queste monete è stata congelata o spesa nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
       "text_coins_changed_many": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
       "text_coins_changed_other": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
-      "text_multi_jar": "Combinazione di monete di più barattoli ({{jars}}): diventano collegate pubblicamente come di un unico proprietario."
+      "text_multi_jar": "Combinazione di monete di più barattoli ({{jars}}): diventano collegate pubblicamente come di un unico proprietario.",
+      "text_multi_jar_coinjoin": "CoinJoin con monete di più barattoli ({{jars}}): i tuoi input diventano collegati pubblicamente come di un unico proprietario; l'output del CoinJoin mantiene la sua privacy."
     },
     "confirm_abort_modal": {
       "title": "Interrompi pagamento",
@@ -337,8 +338,10 @@
     "multi_jar": {
       "label": "Combina monete di più barattoli",
       "warning": "Una transazione con monete di più barattoli mostra pubblicamente che appartengono tutte allo stesso proprietario. Questo annulla la separazione data dai barattoli, e i CoinJoin successivi non la ripristinano. Usalo solo per consolidare di proposito. Tutte le monete non congelate e confermate dei barattoli scelti vengono spese insieme; i fidelity bond non vengono mai inclusi.",
+      "warning_coinjoin": "Le tue monete di più barattoli vengono spese insieme come tuoi input in questo CoinJoin, quindi chiunque può vedere che appartengono allo stesso proprietario e la separazione tra quei barattoli si perde. L'output del CoinJoin (importo uguale) mantiene la privacy del CoinJoin. Vengono spese tutte le monete non congelate dei barattoli scelti con abbastanza conferme; i fidelity bond non vengono mai inclusi.",
       "label_jars": "Spendi anche da:",
-      "summary": "{{coins}} monete ({{total}} sats) vengono spese insieme. L'eventuale resto torna a {{jar}}."
+      "summary": "{{coins}} monete ({{total}} sats) vengono spese insieme. L'eventuale resto torna a {{jar}}.",
+      "summary_coinjoin": "{{coins}} monete ({{total}} sats) vengono spese insieme nel CoinJoin. L'eventuale resto torna a {{jar}}."
     }
   },
   "receive": {
@@ -496,8 +499,14 @@
       "point_even_jars": "Un barattolo più grande può servire CoinJoin più grandi. Divisi in parti uguali tra i barattoli, gli stessi sats danno un'offerta massima più piccola.",
       "point_no_moves": "Non spostare monete tra barattoli senza un CoinJoin: una transazione normale le collega.",
       "point_available": "\"Disponibile\" esclude le monete congelate e il fidelity bond.",
-      "point_jar0": "I depositi normali del barattolo 0 (Apricot) vengono combinati in un CoinJoin solo se l'interruttore del barattolo 0 qui sopra è attivo."
-    }
+      "point_jar0": "I depositi normali del barattolo 0 (Apricot) vengono combinati in un CoinJoin solo se l'interruttore del barattolo 0 qui sopra è attivo.",
+      "point_all_jars": "Con «Usa tutti i barattoli insieme» attivo, un CoinJoin può prendere monete da più barattoli (al massimo 10 monete) e la tua offerta è la loro somma; il resto va al barattolo che ha contribuito di più e l'output al barattolo successivo."
+    },
+    "all_jars_label": "Usa tutti i barattoli insieme (offerte più grandi, meno privacy per te)",
+    "all_jars_warning": "Se attivo, un CoinJoin può spendere insieme le tue monete di più barattoli (anche i depositi del barattolo 0). Chiunque potrà vedere nella transazione che quelle monete appartengono allo stesso proprietario, collegando la tua storia: i barattoli non separano più nulla. La privacy dei taker non cambia. I fidelity bond e le monete congelate non vengono mai usati.",
+    "all_jars_offer_hint_off": "Un barattolo per CoinJoin: la tua offerta arriva a <one/>. Con tutti i barattoli insieme arriverebbe a <all/>.",
+    "all_jars_offer_hint_on": "Con tutti i barattoli insieme la tua offerta arriva a <all/> (un barattolo per CoinJoin: <one/>).",
+    "all_jars_applies_on_restart": "Si applica quando Earn riparte (fermalo e riavvialo per applicarlo subito)."
   },
   "cheatsheet": {
     "title": "Introduzione",

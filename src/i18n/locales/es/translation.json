@@ -579,7 +579,8 @@
       "text_coins_changed_one": "{{count}} de estas monedas se ha congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
       "text_coins_changed_many": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
       "text_coins_changed_other": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
-      "text_multi_jar": "Juntando monedas de varios botes ({{jars}}): quedan vinculadas públicamente como de un mismo dueño."
+      "text_multi_jar": "Juntando monedas de varios botes ({{jars}}): quedan vinculadas públicamente como de un mismo dueño.",
+      "text_multi_jar_coinjoin": "CoinJoin con monedas de varios botes ({{jars}}): tus entradas quedan enlazadas a la vista de todos como del mismo dueño; la salida del CoinJoin conserva su privacidad."
     },
     "confirm_abort_modal": {
       "title": "Abortar pago",
@@ -657,8 +658,10 @@
     "multi_jar": {
       "label": "Juntar monedas de varios botes",
       "warning": "Una transacción con monedas de varios botes muestra públicamente que todas son del mismo dueño. Eso deshace la separación que te dan los botes, y los CoinJoins de después no la recuperan. Úsalo solo para consolidar a propósito. Se gastan juntas todas las monedas descongeladas y confirmadas de los botes elegidos; los bonos de fidelidad nunca se incluyen.",
+      "warning_coinjoin": "Tus monedas de varios botes se gastan juntas como entradas tuyas en este CoinJoin, así que cualquiera puede ver que son del mismo dueño y se pierde la separación entre esos botes. La salida del CoinJoin (la de importe igual) sigue teniendo la privacidad del CoinJoin. Se gastan todas las monedas no congeladas con confirmaciones suficientes de los botes elegidos; nunca se incluyen bonos de fidelidad.",
       "label_jars": "Gastar también de:",
-      "summary": "Se gastan juntas {{coins}} monedas ({{total}} sats). Si hay cambio, vuelve a {{jar}}."
+      "summary": "Se gastan juntas {{coins}} monedas ({{total}} sats). Si hay cambio, vuelve a {{jar}}.",
+      "summary_coinjoin": "{{coins}} monedas ({{total}} sats) se gastan juntas en el CoinJoin. El cambio, si lo hay, vuelve a {{jar}}."
     }
   },
   "receive": {
@@ -729,6 +732,11 @@
     "md0_merge_warning": "Activado, tu oferta puede usar todo Apricot, pero un CoinJoin grande puede juntar varios de tus depósitos en una misma transacción, y cualquiera podrá ver que son del mismo dueño. Lo más seguro es pasar antes los depósitos a otros botes con CoinJoins (vaciar).",
     "md0_merge_limit_hint": "Por la regla de privacidad del bote 0, tu oferta llega a <used/>, aunque Apricot tiene <total/>.",
     "md0_merge_applies_on_restart": "Se aplica al reiniciar Ganar (detenlo y vuelve a iniciarlo para aplicarlo ya).",
+    "all_jars_label": "Usar todos los botes juntos (ofertas más grandes, menos privacidad para ti)",
+    "all_jars_warning": "Activado, un CoinJoin puede gastar juntas tus monedas de varios botes (también los depósitos del bote 0). Cualquiera podrá ver en la transacción que esas monedas son del mismo dueño, lo que enlaza tu propio historial: los botes dejan de separar nada. La privacidad de los takers no cambia. Nunca se usan los bonos de fidelidad ni las monedas congeladas.",
+    "all_jars_offer_hint_off": "Con un bote por CoinJoin, tu oferta llega a <one/>. Con todos los botes juntos llegaría a <all/>.",
+    "all_jars_offer_hint_on": "Con todos los botes juntos tu oferta llega a <all/> (con un bote por CoinJoin: <one/>).",
+    "all_jars_applies_on_restart": "Se aplica al reiniciar Ganar (detenlo y vuelve a iniciarlo para aplicarlo ya).",
     "button_show_report": "Ver informe de ganancias",
     "precondition": {
       "title": "No se cumplen los requisitos para Ganar",
@@ -926,7 +934,8 @@
       "point_even_jars": "Un bote más grande puede atender CoinJoins más grandes. Repartidos a partes iguales entre los botes, los mismos sats dan una oferta máxima menor.",
       "point_no_moves": "No muevas monedas entre botes sin un CoinJoin: una transacción normal las vincula.",
       "point_available": "«Disponible» no cuenta las monedas congeladas ni el bono de fidelidad.",
-      "point_jar0": "Los depósitos normales del bote 0 (Apricot) solo se juntan en un CoinJoin si el interruptor del bote 0 de arriba está activado."
+      "point_jar0": "Los depósitos normales del bote 0 (Apricot) solo se juntan en un CoinJoin si el interruptor del bote 0 de arriba está activado.",
+      "point_all_jars": "Con «Usar todos los botes juntos» activado, un CoinJoin puede tomar monedas de varios botes (como mucho 10 monedas) y tu oferta es lo que suman; el cambio va al bote que más puso y la salida al bote siguiente."
     }
   },
   "cheatsheet": {

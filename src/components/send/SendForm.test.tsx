@@ -159,6 +159,8 @@ const coin = (tag: string, extra: Record<string, unknown> = {}) => ({
   locktime: undefined,
   ...extra,
 })
+// The max-coinjoin queries other than the multi-jar one (JoinBlaket xbt5).
+const md0MaxCalls = () => h.maxCoinjoinCalls.filter((it) => it.parameters.multiJar !== true)
 const readMd0MergeUtxos = () => {
   const valuesJson = screen.getByText('values:').nextElementSibling?.textContent ?? '{}'
   return (JSON.parse(valuesJson) as { md0MergeUtxos?: string[] }).md0MergeUtxos
@@ -543,6 +545,64 @@ describe('SendForm', () => {
     })
   })
 
+  describe('JoinBlaket: CoinJoin with coins of several jars', () => {
+    const renderCoinjoin = (multiJarCoinjoinSupported: boolean) =>
+      render(
+        <SendForm
+          onSubmit={vi.fn()}
+          walletFileName="test.jmdat"
+          jars={threeJars(mockJars).map((jar) =>
+            jar.jarIndex === 1
+              ? ({ ...jar, utxos: [...jar.utxos, coin('g', { value: 50_000, confirmations: 3 })] } as unknown as Jar)
+              : jar,
+          )}
+          walletBalanceSummary={mockBalanceSummary}
+          addressSummary={mockAddressSummary}
+          feeConfigValues={mockFeeConfigValues}
+          multiJarSupported
+          multiJarCoinjoinSupported={multiJarCoinjoinSupported}
+          debug
+        />,
+      )
+
+    it('is offered for a CoinJoin only by an engine with xbt_multi_jar_coinjoin', async () => {
+      renderCoinjoin(false)
+      fireEvent.click(screen.getByText('Jar 1'))
+      await flushActUpdates()
+      expect(screen.queryByTestId('multi-jar-opt-in')).not.toBeInTheDocument()
+      cleanup()
+      renderCoinjoin(true)
+      fireEvent.click(screen.getByText('Jar 1'))
+      await flushActUpdates()
+      expect(screen.getByTestId('multi-jar-opt-in')).toBeInTheDocument()
+    })
+
+    it('pins the coins with the CoinJoin confirmations, warns and asks the max for exactly them', async () => {
+      h.maxCoinjoin = { mixdepth: 1, max_sendable: 190_000, max_selectable: 200_000, limited_by: 'balance' }
+      renderCoinjoin(true)
+      fireEvent.click(screen.getByText('Jar 1'))
+      await flushActUpdates()
+      fireEvent.click(screen.getByLabelText('send.multi_jar.label'))
+      await flushActUpdates()
+      expect(screen.getByText('send.multi_jar.warning_coinjoin')).toBeInTheDocument()
+      fireEvent.click(screen.getByTestId('multi-jar-jar-0'))
+      fireEvent.click(screen.getByTestId('multi-jar-jar-2'))
+      await flushActUpdates()
+      // 'd' (unconfirmed) and 'g' (3 confirmations) are too young for a CoinJoin; the bond never
+      expect(readMulti()).toMatchObject({
+        multiJarUtxos: [coin('a').utxo, coin('c').utxo, coin('e').utxo],
+        multiJarChangeJar: 0,
+      })
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('send.multi_jar.summary_coinjoin')
+      const multiCall = h.maxCoinjoinCalls.findLast((c) => c.parameters.multiJar === true && c.enabled)
+      expect(multiCall?.parameters).toMatchObject({
+        mixdepth: 0,
+        inputUtxos: [coin('a').utxo, coin('c').utxo, coin('e').utxo],
+        multiJar: true,
+      })
+    })
+  })
+
   it('applies a scanned bip21 result', async () => {
     renderForm()
 
@@ -812,8 +872,8 @@ describe('SendForm', () => {
         expect(md0MergeOptIn()).not.toBeChecked()
         expect(screen.getByText('send.max_coinjoin.md0_merge_warning')).toBeInTheDocument()
         // the explicit-input max is only asked for once ticked
-        expect(h.maxCoinjoinCalls.at(-1)?.parameters.inputUtxos).toEqual(depositIds)
-        expect(h.maxCoinjoinCalls.at(-1)?.enabled).toBe(false)
+        expect(md0MaxCalls().at(-1)?.parameters.inputUtxos).toEqual(depositIds)
+        expect(md0MaxCalls().at(-1)?.enabled).toBe(false)
         expect(readMd0MergeUtxos()).toBeUndefined()
         expect(submitButton()).toBeDisabled()
       })
@@ -872,7 +932,7 @@ describe('SendForm', () => {
       await flushActUpdates()
       fireEvent.click(screen.getByLabelText('send.toggle_coinjoin'))
       await flushActUpdates()
-      expect(h.maxCoinjoinCalls.at(-1)?.enabled).toBe(false)
+      expect(md0MaxCalls().at(-1)?.enabled).toBe(false)
       expect(screen.queryByTestId('max-coinjoin-hint')).not.toBeInTheDocument()
     })
   })

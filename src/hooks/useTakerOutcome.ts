@@ -41,6 +41,8 @@ export interface MaxCoinjoinQueryParameters {
    * exactly these coins, as the request with the same `input_utxos` does.
    */
   inputUtxos?: string[]
+  /** JoinBlaket: `inputUtxos` come from several jars (`multi_jar`, `mixdepth` = change jar). */
+  multiJar?: boolean
 }
 
 /**
@@ -56,8 +58,18 @@ export const useMaxCoinjoin = (
   const { mixdepth, counterparties, txfee, utxoKey } = parameters
   const inputUtxos =
     parameters.inputUtxos !== undefined && parameters.inputUtxos.length > 0 ? parameters.inputUtxos : undefined
+  const multiJar = parameters.multiJar === true
   return useQuery({
-    queryKey: [walletFileName, 'xbt-max-coinjoin', mixdepth, counterparties, txfee, utxoKey, inputUtxos?.join(',')],
+    queryKey: [
+      walletFileName,
+      'xbt-max-coinjoin',
+      mixdepth,
+      counterparties,
+      txfee,
+      utxoKey,
+      multiJar,
+      inputUtxos?.join(','),
+    ],
     queryFn: async () => {
       const { data } = await client.get<{ 200: MaxCoinjoinXbt }, unknown, true>({
         url: '/api/v1/wallet/{walletname}/taker/max-coinjoin',
@@ -67,6 +79,7 @@ export const useMaxCoinjoin = (
           counterparties: counterparties ?? 1,
           ...(txfee !== undefined && txfee > 0 ? { txfee } : {}),
           ...(inputUtxos !== undefined ? { input_utxos: inputUtxos } : {}),
+          ...(inputUtxos !== undefined && multiJar ? { multi_jar: true } : {}),
         },
         throwOnError: true,
       })

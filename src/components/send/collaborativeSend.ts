@@ -25,18 +25,17 @@ export const txFeeRequestValue = (txFee: Partial<SendFormValues['txFee']> | unde
 const txFeeValueForRequest = (data: SendFormValues): number | undefined => txFeeRequestValue(data.txFee)
 
 /**
- * JoinBlaket: the coins of a multi-jar direct send (several jars combined on
- * purpose), or undefined when this send is not one.
+ * JoinBlaket: the coins of a multi-jar send (several jars combined on purpose:
+ * a direct send, or a CoinJoin with an engine that has `xbt_multi_jar_coinjoin`),
+ * or undefined when this send is not one. The form only fills `multiJarUtxos`
+ * while the opt-in is offered and ticked for this kind of send.
  */
 export const multiJarInputUtxos = (data: {
   isCoinJoin?: boolean
   allowMultiJar?: boolean
   multiJarUtxos?: string[]
 }): string[] | undefined =>
-  data.isCoinJoin !== true &&
-  data.allowMultiJar === true &&
-  data.multiJarUtxos !== undefined &&
-  data.multiJarUtxos.length > 0
+  data.allowMultiJar === true && data.multiJarUtxos !== undefined && data.multiJarUtxos.length > 0
     ? data.multiJarUtxos
     : undefined
 
@@ -101,7 +100,10 @@ export const md0MergeInputUtxos = (data: SendFormValues): string[] | undefined =
     ? data.md0MergeUtxos
     : undefined
 
-export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinRequest => {
+/** The CoinJoin body, with JoinBlaket's `multi_jar` (inputs from several jars, engine ≥ 0.45.0-xbt5). */
+export type DoCoinjoinRequestXbt = DoCoinjoinRequest & { multi_jar?: boolean }
+
+export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinRequestXbt => {
   const sourceJarIndex = ensureInteger(data.source?.fromJar, 'Invalid source jar.')
   if (sourceJarIndex < 0) {
     throw new Error('Invalid source jar.')
@@ -129,6 +131,23 @@ export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinR
   const txfee = txFeeValueForRequest(data)
   if (txfee !== undefined && (!isValidNumber(txfee) || txfee <= 0)) {
     throw new Error('Invalid transaction fee.')
+  }
+
+  const multiJarUtxos = multiJarInputUtxos(data)
+  if (multiJarUtxos !== undefined) {
+    if (data.multiJarChangeJar === undefined) {
+      throw new Error('Missing change jar for coins of several jars.')
+    }
+    // JoinBlaket: exactly the chosen coins of several jars; change to the lowest of those jars.
+    return {
+      mixdepth: data.multiJarChangeJar,
+      amount_sats: amountSats,
+      counterparties,
+      destination: address,
+      txfee,
+      input_utxos: data.amount.isSweep ? data.amount.sweepUtxos : multiJarUtxos,
+      multi_jar: true,
+    }
   }
 
   return {

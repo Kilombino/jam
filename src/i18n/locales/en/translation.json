@@ -573,7 +573,8 @@
       "text_coin_not_spendable": "frozen: not spendable",
       "text_coins_changed_one": "{{count}} of these coins was frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend.",
       "text_coins_changed_other": "{{count}} of these coins were frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend.",
-      "text_multi_jar": "Combining coins of several jars ({{jars}}): they become publicly linked as one owner's."
+      "text_multi_jar": "Combining coins of several jars ({{jars}}): they become publicly linked as one owner's.",
+      "text_multi_jar_coinjoin": "CoinJoin with coins of several jars ({{jars}}): your inputs become publicly linked as one owner's; the CoinJoin output keeps its privacy."
     },
     "confirm_abort_modal": {
       "title": "Abort payment",
@@ -645,8 +646,10 @@
     "multi_jar": {
       "label": "Combine coins from several jars",
       "warning": "A transaction with coins from several jars shows publicly that they all belong to the same owner. That undoes the separation the jars give you, and later CoinJoins can't take it back. Use it only to consolidate on purpose. All the unfrozen, confirmed coins of the chosen jars are spent together; fidelity bonds are never included.",
+      "warning_coinjoin": "Your coins from several jars are spent together as your inputs in this CoinJoin, so anyone can see they belong to the same owner and the separation between those jars is lost. The equal-amount CoinJoin output still gets the CoinJoin's privacy. All the unfrozen coins of the chosen jars with enough confirmations are spent; fidelity bonds are never included.",
       "label_jars": "Also spend from:",
-      "summary": "{{coins}} coins ({{total}} sats) are spent together. Any change goes back to {{jar}}."
+      "summary": "{{coins}} coins ({{total}} sats) are spent together. Any change goes back to {{jar}}.",
+      "summary_coinjoin": "{{coins}} coins ({{total}} sats) are spent together in the CoinJoin. Any change goes back to {{jar}}."
     }
   },
   "receive": {
@@ -717,6 +720,11 @@
     "md0_merge_warning": "When on, your offer can use all of Apricot, but a large CoinJoin may combine several of your deposits in one transaction, and anyone can then see they belong to the same owner. The safer way is to move deposits to other jars with CoinJoins first (sweep).",
     "md0_merge_limit_hint": "Because of the jar 0 privacy rule, your offer goes up to <used/>, while Apricot holds <total/>.",
     "md0_merge_applies_on_restart": "This applies when Earn starts again (stop and start it to apply it now).",
+    "all_jars_label": "Use all jars together (bigger offers, less privacy for you)",
+    "all_jars_warning": "When on, one CoinJoin can spend your coins from several jars together (jar 0 deposits too). Anyone can then see in the transaction that those coins belong to the same owner, which links your own history: the jars stop separating anything. The takers' privacy is not affected. Fidelity bonds and frozen coins are never used.",
+    "all_jars_offer_hint_off": "One jar per CoinJoin: your offer goes up to <one/>. With all jars together it would go up to <all/>.",
+    "all_jars_offer_hint_on": "With all jars together your offer goes up to <all/> (one jar per CoinJoin: <one/>).",
+    "all_jars_applies_on_restart": "This applies when Earn starts again (stop and start it to apply it now).",
     "button_show_report": "Show earnings report",
     "precondition": {
       "title": "Earn preconditions are not fulfilled",
@@ -905,7 +913,8 @@
       "point_even_jars": "A bigger jar can serve bigger CoinJoins. Spread evenly over the jars, the same sats give a smaller maximum offer.",
       "point_no_moves": "Don't move coins between jars without a CoinJoin: a plain transaction links them.",
       "point_available": "\"Available\" leaves out frozen coins and the fidelity bond.",
-      "point_jar0": "Plain deposits in jar 0 (Apricot) are only combined in one CoinJoin if the jar 0 switch above is on."
+      "point_jar0": "Plain deposits in jar 0 (Apricot) are only combined in one CoinJoin if the jar 0 switch above is on.",
+      "point_all_jars": "With \"Use all jars together\" on, one CoinJoin can take coins from several jars (at most 10 coins) and your offer is what they add up to; the change goes to the jar that gave the most and the output to the next jar."
     }
   },
   "cheatsheet": {

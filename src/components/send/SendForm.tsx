@@ -136,6 +136,8 @@ interface SendFormProps {
   debug?: boolean
   /** JoinBlaket: the engine takes direct sends with coins of several jars (`multi_jar`). */
   multiJarSupported?: boolean
+  /** JoinBlaket: the engine takes CoinJoins with coins of several jars (`xbt_multi_jar_coinjoin`). */
+  multiJarCoinjoinSupported?: boolean
 }
 
 export function SendForm({
@@ -153,6 +155,7 @@ export function SendForm({
   addressSummary,
   debug,
   multiJarSupported = false,
+  multiJarCoinjoinSupported = false,
 }: SendFormProps) {
   const { t } = useTranslation()
 
@@ -272,16 +275,24 @@ export function SendForm({
   // source jar that is not a fidelity bond. While sweeping, the pinned amount and
   // coins follow it: freezing or unfreezing coins (Select UTXOs, jar details) or a
   // new transaction updates them, so they never include a coin frozen since.
-  // JoinBlaket: a direct send can also combine coins of other jars, ticked on purpose.
-  const multiJarActive = multiJarSupported && isCoinJoin === false && allowMultiJar === true && sourceJar !== undefined
+  // JoinBlaket: a send can also combine coins of other jars, ticked on purpose: a
+  // direct send (engine >= 0.45.0-xbt4) or a CoinJoin (engine >= 0.45.0-xbt5). A
+  // CoinJoin needs coins with the taker's confirmations (taker_utxo_age).
+  const multiJarOffered =
+    sourceJar !== undefined && (isCoinJoin === true ? multiJarCoinjoinSupported : multiJarSupported)
+  const multiJarActive = multiJarOffered && allowMultiJar === true
+  const multiJarOptions = useMemo(
+    () => ({ multiJar: true, minConfirmations: isCoinJoin === true ? JM_TAKER_UTXO_AGE : 1 }),
+    [isCoinJoin],
+  )
   const multiJarJars = useMemo(() => {
     if (!multiJarActive || sourceJar === undefined) return []
     const extra = jars.filter((jar) => jar.jarIndex !== sourceJar.jarIndex && multiJarIndexes?.includes(jar.jarIndex))
     return [sourceJar, ...extra]
   }, [multiJarActive, sourceJar, jars, multiJarIndexes])
   const currentSweep = useMemo(
-    () => (multiJarActive ? sweepSelection(multiJarJars, { multiJar: true }) : sweepSelection(sourceJar)),
-    [multiJarActive, multiJarJars, sourceJar],
+    () => (multiJarActive ? sweepSelection(multiJarJars, multiJarOptions) : sweepSelection(sourceJar)),
+    [multiJarActive, multiJarJars, multiJarOptions, sourceJar],
   )
   const multiJarIdsKey = multiJarActive ? currentSweep.ids.join(',') : ''
   const multiJarChangeJar = multiJarActive ? currentSweep.jarIndexes[0] : undefined
@@ -398,12 +409,32 @@ export function SendForm({
   // An engine before 0.45.0-xbt2 ignores `input_utxos`: keep the usual jar 0 limit then.
   const md0MergeUnsupported = maxCoinjoinMerged !== undefined && typeof maxCoinjoinMerged.input_count !== 'number'
   const md0MergeActive = md0MergeOptIn && !md0MergeUnsupported && md0Merge.ids.length > 0
-  const maxCoinjoin = md0MergeActive ? maxCoinjoinMerged : maxCoinjoinAuto
-  // Offered while jar 0's no-merge rule limits the CoinJoin, and kept once ticked.
+  // JoinBlaket: a CoinJoin with coins of several jars: the max for exactly those coins.
+  const multiJarCoinjoin = isCoinJoin === true && multiJarActive && currentSweep.ids.length > 0
+  const maxCoinjoinMultiJarQuery = useMaxCoinjoin(
+    walletFileName,
+    {
+      mixdepth: currentSweep.jarIndexes[0],
+      counterparties: values.numCollaborators,
+      txfee: txFeeRequestValue(values.txFee),
+      utxoKey: currentSweep.ids.join(','),
+      inputUtxos: currentSweep.ids,
+      multiJar: true,
+    },
+    maxCoinjoinEnabled && multiJarCoinjoin,
+  )
+  const maxCoinjoin = multiJarCoinjoin
+    ? maxCoinjoinMultiJarQuery.data
+    : md0MergeActive
+      ? maxCoinjoinMerged
+      : maxCoinjoinAuto
+  // Offered while jar 0's no-merge rule limits the CoinJoin, and kept once ticked
+  // (not with coins of several jars: those already combine jar 0's coins).
   const showMd0MergeOptIn =
     isCoinJoin === true &&
     isSweep !== true &&
     sourceJarIndex === 0 &&
+    !multiJarActive &&
     (allowMd0Merge === true || maxCoinjoinAuto?.limited_by === 'md0_no_merge')
   // The opt-in is per send: it goes back off when the source jar or the send type changes.
   useEffect(() => {
@@ -755,7 +786,18 @@ export function SendForm({
                 </FieldDescription>
               )}
               {maxCoinjoin && sourceJar && (
-                <MaxCoinjoinHint data={maxCoinjoin} amount={amountAsNumber} jarName={sourceJar.name} />
+                <MaxCoinjoinHint
+                  data={maxCoinjoin}
+                  amount={amountAsNumber}
+                  jarName={
+                    multiJarCoinjoin
+                      ? jars
+                          .filter((jar) => currentSweep.jarIndexes.includes(jar.jarIndex))
+                          .map((jar) => jar.name)
+                          .join(' + ')
+                      : sourceJar.name
+                  }
+                />
               )}
               {showMd0MergeOptIn && (
                 <Md0MergeOptIn
@@ -769,11 +811,16 @@ export function SendForm({
                   unsupported={md0MergeOptIn && md0MergeUnsupported}
                 />
               )}
-              {multiJarSupported && isCoinJoin === false && sourceJar !== undefined && (
+              {multiJarOffered && sourceJar !== undefined && (
                 <MultiJarOptIn
                   checked={allowMultiJar === true}
                   disabled={disabled || isSubmitting}
-                  onCheckedChange={(checked) => setValue('allowMultiJar', checked)}
+                  coinjoin={isCoinJoin === true}
+                  sweepOptions={multiJarOptions}
+                  onCheckedChange={(checked) => {
+                    setValue('allowMultiJar', checked)
+                    if (checked) setValue('allowMd0Merge', false)
+                  }}
                   jars={jars}
                   sourceJarIndex={sourceJar.jarIndex}
                   selectedJarIndexes={multiJarIndexes ?? []}

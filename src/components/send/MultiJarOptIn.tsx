@@ -7,11 +7,15 @@ import { Label } from '@/components/ui/label'
 import type { Jar } from '@/context/JamWalletInfoContext'
 import { formatSats } from '@/lib/utils'
 import type { JarIndex } from '@/types/global'
-import { sweepSelection } from './sweep'
+import { type SweepOptions, sweepSelection } from './sweep'
 
 interface MultiJarOptInProps {
   checked: boolean
   disabled?: boolean
+  /** A CoinJoin (collaborative send) rather than a direct send: other warning. */
+  coinjoin?: boolean
+  /** Which coins count (a CoinJoin needs more confirmations). */
+  sweepOptions?: SweepOptions
   onCheckedChange: (checked: boolean) => void
   jars: Jar[]
   sourceJarIndex: JarIndex
@@ -25,14 +29,18 @@ interface MultiJarOptInProps {
 }
 
 /**
- * JoinBlaket: "Combine coins from several jars" for a direct (non-collaborative)
- * send. Ticked, the send spends every unfrozen, confirmed coin of the source jar
- * and of the jars ticked here, together; fidelity bonds are never among them.
- * That links the jars publicly, hence the warning.
+ * JoinBlaket: "Combine coins from several jars" for a direct send or, with an
+ * engine that has `xbt_multi_jar_coinjoin`, a CoinJoin. Ticked, the send spends
+ * every unfrozen, confirmed coin of the source jar and of the jars ticked here,
+ * together; fidelity bonds are never among them. That links the jars publicly
+ * (in a CoinJoin: your inputs; the equal-amount output keeps its privacy), hence
+ * the warning.
  */
 export const MultiJarOptIn = ({
   checked,
   disabled,
+  coinjoin = false,
+  sweepOptions = { multiJar: true },
   onCheckedChange,
   jars,
   sourceJarIndex,
@@ -62,7 +70,9 @@ export const MultiJarOptIn = ({
         <>
           <Alert variant="warning">
             <AlertTriangleIcon />
-            <AlertDescription>{t('send.multi_jar.warning')}</AlertDescription>
+            <AlertDescription>
+              {t(coinjoin ? 'send.multi_jar.warning_coinjoin' : 'send.multi_jar.warning')}
+            </AlertDescription>
           </Alert>
           <div className="flex flex-col gap-1">
             <span className="text-sm">{t('send.multi_jar.label_jars')}</span>
@@ -70,7 +80,7 @@ export const MultiJarOptIn = ({
               {jars
                 .filter((jar) => jar.jarIndex !== sourceJarIndex)
                 .map((jar) => {
-                  const spendable = sweepSelection(jar, { multiJar: true })
+                  const spendable = sweepSelection(jar, sweepOptions)
                   const jarId = `${id}-jar-${jar.jarIndex}`
                   return (
                     <div key={jar.jarIndex} className="flex items-center gap-2">
@@ -98,7 +108,11 @@ export const MultiJarOptIn = ({
           </div>
           {changeJarName !== undefined && coinCount > 0 && (
             <p className="text-sm font-semibold" data-testid="multi-jar-summary">
-              {t('send.multi_jar.summary', { coins: coinCount, total: formatSats(coinTotal), jar: changeJarName })}
+              {t(coinjoin ? 'send.multi_jar.summary_coinjoin' : 'send.multi_jar.summary', {
+                coins: coinCount,
+                total: formatSats(coinTotal),
+                jar: changeJarName,
+              })}
             </p>
           )}
         </>

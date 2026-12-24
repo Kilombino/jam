@@ -301,7 +301,8 @@
       "text_coins_spent_hint": "正好花费这些币（输入）。上面的收款人收到金额减去矿工费。",
       "text_coin_not_spendable": "已冻结：不能花费",
       "text_coins_changed_other": "其中 {{count}} 枚币在此期间被冻结或花掉了，所以这笔付款不能按显示的内容发送。请关闭此对话框：金额现在跟随你可以花费的币。",
-      "text_multi_jar": "正在合并多个罐子的币（{{jars}}）：它们会被公开关联为同一个所有者。"
+      "text_multi_jar": "正在合并多个罐子的币（{{jars}}）：它们会被公开关联为同一个所有者。",
+      "text_multi_jar_coinjoin": "使用多个罐子的币进行 CoinJoin（{{jars}}）：你的输入会被公开关联为同一个所有者；CoinJoin 输出保留其隐私。"
     },
     "confirm_abort_modal": {
       "title": "终止付款",
@@ -364,8 +365,10 @@
     "multi_jar": {
       "label": "合并多个罐子里的币",
       "warning": "一笔包含多个罐子里的币的交易会公开显示它们都属于同一个所有者。这会抵消罐子带来的分隔，之后的 CoinJoin 也无法挽回。只在有意整合时使用。所选罐子里所有未冻结、已确认的币会一起花费；忠诚保证金永远不会包含在内。",
+      "warning_coinjoin": "你多个罐子里的币会作为你的输入在这次 CoinJoin 中一起花费，因此任何人都能看出它们属于同一个所有者，这些罐子之间的分隔会丢失。等额的 CoinJoin 输出仍然享有 CoinJoin 的隐私。所选罐子里所有未冻结且确认数足够的币都会被花费；忠诚保证金永远不会包含在内。",
       "label_jars": "同时从这些罐子花费：",
-      "summary": "{{coins}} 枚币（{{total}} sats）会一起花费。如有找零，回到 {{jar}}。"
+      "summary": "{{coins}} 枚币（{{total}} sats）会一起花费。如有找零，回到 {{jar}}。",
+      "summary_coinjoin": "{{coins}} 枚币（{{total}} sats）会在 CoinJoin 中一起花费。如有找零，回到 {{jar}}。"
     }
   },
   "receive": {
@@ -524,8 +527,14 @@
       "point_even_jars": "罐子越大，能服务的 CoinJoin 越大。同样的 sats 平均分到各个罐子，最大报价会更小。",
       "point_no_moves": "不要不经 CoinJoin 就在罐子之间移动币：普通交易会把它们关联起来。",
       "point_available": "“可用”不包括冻结的币和忠诚保证金。",
-      "point_jar0": "罐子 0（Apricot）里的普通存款，只有在上面的罐子 0 开关打开时才会在一次 CoinJoin 中合并。"
-    }
+      "point_jar0": "罐子 0（Apricot）里的普通存款，只有在上面的罐子 0 开关打开时才会在一次 CoinJoin 中合并。",
+      "point_all_jars": "打开“一起使用所有罐子”后，一次 CoinJoin 可以从多个罐子取币（最多 10 枚），你的报价就是它们的总和；找零进入出得最多的罐子，输出进入下一个罐子。"
+    },
+    "all_jars_label": "一起使用所有罐子（报价更大，你自己的隐私更少）",
+    "all_jars_warning": "打开后，一次 CoinJoin 可以把你多个罐子里的币一起花掉（包括罐子 0 的存款）。任何人都能在交易里看出这些币属于同一个所有者，这会把你自己的历史关联起来：罐子不再起分隔作用。Taker 的隐私不受影响。忠诚保证金和冻结的币永远不会被使用。",
+    "all_jars_offer_hint_off": "每次 CoinJoin 用一个罐子：你的报价最高 <one/>。一起使用所有罐子则最高 <all/>。",
+    "all_jars_offer_hint_on": "一起使用所有罐子时你的报价最高 <all/>（每次 CoinJoin 用一个罐子：<one/>）。",
+    "all_jars_applies_on_restart": "在 Earn 重新启动时生效（停止后再启动即可立即生效）。"
   },
   "cheatsheet": {
     "title": "备忘单",

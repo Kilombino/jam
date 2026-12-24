@@ -4,8 +4,10 @@ import { fetchFeatures } from '@/lib/api/jam'
 import { authStore } from '@/store/authStore'
 import { useDeveloperMode } from '@/store/jamSettingsStore'
 
-// JoinBlaket: `xbt_multi_jar_direct_send` = direct sends with coins of several jars
-type SupportedFeature = 'logs' | 'xbt_multi_jar_direct_send' // add on demand
+// JoinBlaket: `xbt_multi_jar_direct_send` = direct sends with coins of several jars,
+// `xbt_multi_jar_coinjoin` = the same for CoinJoins, `xbt_maker_all_jars` = Earn's
+// "use all jars together" switch (/api/v1/xbt/maker-all-jars)
+type SupportedFeature = 'logs' | 'xbt_multi_jar_direct_send' | 'xbt_multi_jar_coinjoin' | 'xbt_maker_all_jars' // add on demand
 
 type FeatureItem = {
   name: string

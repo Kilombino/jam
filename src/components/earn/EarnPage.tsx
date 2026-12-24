@@ -34,6 +34,7 @@ import type { WalletFileName } from '@/lib/utils'
 import { useDeveloperMode, useExpertFeatureEnabled } from '@/store/jamSettingsStore'
 import { Spinner } from '../ui/spinner'
 import { CreateFidelityBondDialog } from './CreateFidelityBondDialog'
+import { EarnAllJarsSwitchIfSupported } from './EarnAllJarsSwitch'
 import { EarnAutoResumeSwitch } from './EarnAutoResumeSwitch'
 import { EarnForm, type EarnFormValues } from './EarnForm'
 import { EarnJarsExplainer } from './EarnJarsExplainer'
@@ -366,6 +367,8 @@ export const EarnPage = ({ walletFileName }: EarnPageProps) => {
       <EarnAutoResumeSwitch />
       {/* xbt: let the maker combine jar 0 deposits (maker.allow_mixdepth_zero_merge), off by default. */}
       <EarnMd0MergeSwitch makerRunning={makerRunning} />
+      {/* xbt: let the maker use the coins of all jars together (maker.merge_all_mixdepths), off by default. */}
+      <EarnAllJarsSwitchIfSupported makerRunning={makerRunning} />
       {/* xbt: how Earn uses the jars (one jar per CoinJoin, output to the next jar, ...), collapsed. */}
       <EarnJarsExplainer />
 

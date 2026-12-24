@@ -243,7 +243,8 @@
       "text_coins_changed_one": "{{count}} de ces pièces a été gelée ou dépensée entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
       "text_coins_changed_many": "{{count}} de ces pièces ont été gelées ou dépensées entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
       "text_coins_changed_other": "{{count}} de ces pièces ont été gelées ou dépensées entre-temps, ce paiement ne peut donc pas être envoyé tel qu'affiché. Fermez cette fenêtre : le montant suit maintenant les pièces que vous pouvez dépenser.",
-      "text_multi_jar": "Combinaison de pièces de plusieurs pots ({{jars}}) : elles deviennent publiquement liées à un même propriétaire."
+      "text_multi_jar": "Combinaison de pièces de plusieurs pots ({{jars}}) : elles deviennent publiquement liées à un même propriétaire.",
+      "text_multi_jar_coinjoin": "CoinJoin avec des pièces de plusieurs pots ({{jars}}) : vos entrées deviennent publiquement liées à un même propriétaire ; la sortie du CoinJoin garde sa confidentialité."
     },
     "text_frozen_coins_hint_one": "{{count}} pièce gelée de ce pot ({{amount}} sats) n'est pas dépensée et reste gelée après l'envoi. Pour la dépenser, dégelez-la dans « Select UTXOs » ou dans les détails du pot.",
     "text_frozen_coins_hint_many": "{{count}} pièces gelées de ce pot ({{amount}} sats) ne sont pas dépensées et restent gelées après l'envoi. Pour les dépenser, dégelez-les dans « Select UTXOs » ou dans les détails du pot.",
@@ -257,8 +258,10 @@
     "multi_jar": {
       "label": "Combiner des pièces de plusieurs pots",
       "warning": "Une transaction avec des pièces de plusieurs pots montre publiquement qu'elles appartiennent toutes au même propriétaire. Cela annule la séparation que donnent les pots, et les CoinJoins suivants ne la rétablissent pas. À n'utiliser que pour consolider volontairement. Toutes les pièces non gelées et confirmées des pots choisis sont dépensées ensemble ; les obligations de fidélité ne sont jamais incluses.",
+      "warning_coinjoin": "Vos pièces de plusieurs pots sont dépensées ensemble comme vos entrées dans ce CoinJoin : n'importe qui peut voir qu'elles appartiennent au même propriétaire et la séparation entre ces pots est perdue. La sortie du CoinJoin (montant égal) garde la confidentialité du CoinJoin. Toutes les pièces non gelées des pots choisis ayant assez de confirmations sont dépensées ; les obligations de fidélité ne sont jamais incluses.",
       "label_jars": "Dépenser aussi depuis :",
-      "summary": "{{coins}} pièces ({{total}} sats) sont dépensées ensemble. La monnaie éventuelle revient à {{jar}}."
+      "summary": "{{coins}} pièces ({{total}} sats) sont dépensées ensemble. La monnaie éventuelle revient à {{jar}}.",
+      "summary_coinjoin": "{{coins}} pièces ({{total}} sats) sont dépensées ensemble dans le CoinJoin. La monnaie éventuelle revient à {{jar}}."
     }
   },
   "receive": {
@@ -306,8 +309,14 @@
       "point_even_jars": "Un pot plus gros peut servir des CoinJoins plus gros. Répartis à parts égales entre les pots, les mêmes sats donnent une offre maximale plus petite.",
       "point_no_moves": "Ne déplacez pas de pièces entre pots sans CoinJoin : une transaction ordinaire les relie.",
       "point_available": "« Disponible » exclut les pièces gelées et l'obligation de fidélité.",
-      "point_jar0": "Les dépôts ordinaires du pot 0 (Apricot) ne sont combinés dans un CoinJoin que si l'interrupteur du pot 0 ci-dessus est activé."
-    }
+      "point_jar0": "Les dépôts ordinaires du pot 0 (Apricot) ne sont combinés dans un CoinJoin que si l'interrupteur du pot 0 ci-dessus est activé.",
+      "point_all_jars": "Avec « Utiliser tous les pots ensemble » activé, un CoinJoin peut prendre des pièces de plusieurs pots (10 pièces au plus) et votre offre est leur somme ; la monnaie va au pot qui a le plus contribué et la sortie au pot suivant."
+    },
+    "all_jars_label": "Utiliser tous les pots ensemble (offres plus grandes, moins de confidentialité pour vous)",
+    "all_jars_warning": "Activé, un CoinJoin peut dépenser ensemble vos pièces de plusieurs pots (y compris les dépôts du pot 0). N'importe qui peut alors voir dans la transaction que ces pièces appartiennent au même propriétaire, ce qui relie votre propre historique : les pots ne séparent plus rien. La confidentialité des takers n'est pas affectée. Les obligations de fidélité et les pièces gelées ne sont jamais utilisées.",
+    "all_jars_offer_hint_off": "Un pot par CoinJoin : votre offre va jusqu'à <one/>. Avec tous les pots ensemble, elle irait jusqu'à <all/>.",
+    "all_jars_offer_hint_on": "Avec tous les pots ensemble, votre offre va jusqu'à <all/> (un pot par CoinJoin : <one/>).",
+    "all_jars_applies_on_restart": "Cela s'applique au prochain démarrage de Earn (arrêtez-le puis relancez-le pour l'appliquer maintenant)."
   },
   "sidebar": {
     "title": "Jam",

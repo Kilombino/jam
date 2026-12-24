@@ -222,7 +222,7 @@ export const createSendFormSchema = (
         if (!sourceJar) return true
 
         // JoinBlaket: a multi-jar send spends every pinned coin of the chosen jars.
-        const multiJarIds = new Set(root.allowMultiJar === true && !root.isCoinJoin ? (root.multiJarUtxos ?? []) : [])
+        const multiJarIds = new Set(root.allowMultiJar === true ? (root.multiJarUtxos ?? []) : [])
         const available =
           multiJarIds.size > 0
             ? jars

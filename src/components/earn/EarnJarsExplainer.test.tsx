@@ -4,8 +4,13 @@ import en from '@/i18n/locales/en/translation.json'
 import { EarnJarsExplainer } from './EarnJarsExplainer'
 import { EARN_JARS_EXPLAINER_POINTS } from './earnJarsExplainerPoints'
 
+const h = vi.hoisted(() => ({ allJars: true }))
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}))
+vi.mock('@/hooks/useFeatures', () => ({
+  useFeatures: () => ({ isFeatureSupported: (name: string) => name === 'xbt_maker_all_jars' && h.allJars }),
 }))
 
 describe('EarnJarsExplainer', () => {
@@ -21,6 +26,15 @@ describe('EarnJarsExplainer', () => {
     for (const key of EARN_JARS_EXPLAINER_POINTS) {
       expect(screen.getByText(`earn.jars_explainer.${key}`)).toBeInTheDocument()
     }
+  })
+
+  it('leaves out the all-jars point with an engine without that switch', () => {
+    h.allJars = false
+    render(<EarnJarsExplainer />)
+    fireEvent.click(screen.getByRole('button', { name: 'earn.jars_explainer.title' }))
+    expect(screen.getByText('earn.jars_explainer.point_jar0')).toBeInTheDocument()
+    expect(screen.queryByText('earn.jars_explainer.point_all_jars')).not.toBeInTheDocument()
+    h.allJars = true
   })
 
   it('has an English text for every point', () => {

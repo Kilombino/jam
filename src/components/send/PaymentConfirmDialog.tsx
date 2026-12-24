@@ -170,7 +170,12 @@ export default function PaymentConfirmDialog({
           <Alert variant="warning" data-testid="confirm-multi-jar">
             <AlertTriangleIcon />
             <AlertDescription>
-              {t('send.confirm_send_modal.text_multi_jar', { jars: multiJarNames.join(', ') })}
+              {t(
+                values.isCoinJoin === true
+                  ? 'send.confirm_send_modal.text_multi_jar_coinjoin'
+                  : 'send.confirm_send_modal.text_multi_jar',
+                { jars: multiJarNames.join(', ') },
+              )}
             </AlertDescription>
           </Alert>
         )}

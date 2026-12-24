@@ -265,7 +265,8 @@
       "text_coins_changed_one": "{{count}} destas moedas foi congelada ou gasta nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
       "text_coins_changed_many": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
       "text_coins_changed_other": "{{count}} destas moedas foram congeladas ou gastas nesse meio-tempo, então este pagamento não pode ser enviado como mostrado. Feche esta janela: o valor agora segue as moedas que você pode gastar.",
-      "text_multi_jar": "Combinando moedas de vários potes ({{jars}}): elas ficam vinculadas publicamente como de um mesmo dono."
+      "text_multi_jar": "Combinando moedas de vários potes ({{jars}}): elas ficam vinculadas publicamente como de um mesmo dono.",
+      "text_multi_jar_coinjoin": "CoinJoin com moedas de vários potes ({{jars}}): suas entradas ficam vinculadas publicamente como de um mesmo dono; a saída do CoinJoin mantém sua privacidade."
     },
     "confirm_abort_modal": {
       "title": "Cancelar pagamento",
@@ -337,8 +338,10 @@
     "multi_jar": {
       "label": "Combinar moedas de vários potes",
       "warning": "Uma transação com moedas de vários potes mostra publicamente que todas pertencem ao mesmo dono. Isso desfaz a separação que os potes dão, e CoinJoins posteriores não a recuperam. Use só para consolidar de propósito. Todas as moedas descongeladas e confirmadas dos potes escolhidos são gastas juntas; fidelity bonds nunca são incluídos.",
+      "warning_coinjoin": "Suas moedas de vários potes são gastas juntas como suas entradas neste CoinJoin, então qualquer um pode ver que são do mesmo dono e a separação entre esses potes se perde. A saída do CoinJoin (de valor igual) continua com a privacidade do CoinJoin. São gastas todas as moedas descongeladas dos potes escolhidos com confirmações suficientes; fidelity bonds nunca são incluídos.",
       "label_jars": "Gastar também de:",
-      "summary": "{{coins}} moedas ({{total}} sats) são gastas juntas. Se houver troco, ele volta para {{jar}}."
+      "summary": "{{coins}} moedas ({{total}} sats) são gastas juntas. Se houver troco, ele volta para {{jar}}.",
+      "summary_coinjoin": "{{coins}} moedas ({{total}} sats) são gastas juntas no CoinJoin. Se houver troco, ele volta para {{jar}}."
     }
   },
   "receive": {
@@ -496,8 +499,14 @@
       "point_even_jars": "Um pote maior pode atender CoinJoins maiores. Divididos igualmente entre os potes, os mesmos sats dão uma oferta máxima menor.",
       "point_no_moves": "Não mova moedas entre potes sem um CoinJoin: uma transação comum as vincula.",
       "point_available": "\"Disponível\" não inclui moedas congeladas nem o fidelity bond.",
-      "point_jar0": "Depósitos comuns do pote 0 (Apricot) só são combinados em um CoinJoin se a chave do pote 0 acima estiver ligada."
-    }
+      "point_jar0": "Depósitos comuns do pote 0 (Apricot) só são combinados em um CoinJoin se a chave do pote 0 acima estiver ligada.",
+      "point_all_jars": "Com \"Usar todos os potes juntos\" ligado, um CoinJoin pode usar moedas de vários potes (no máximo 10 moedas) e sua oferta é a soma delas; o troco vai para o pote que mais contribuiu e a saída para o pote seguinte."
+    },
+    "all_jars_label": "Usar todos os potes juntos (ofertas maiores, menos privacidade para você)",
+    "all_jars_warning": "Ligado, um CoinJoin pode gastar juntas suas moedas de vários potes (inclusive depósitos do pote 0). Qualquer um pode ver na transação que essas moedas são do mesmo dono, o que vincula o seu próprio histórico: os potes deixam de separar algo. A privacidade dos takers não é afetada. Fidelity bonds e moedas congeladas nunca são usados.",
+    "all_jars_offer_hint_off": "Um pote por CoinJoin: sua oferta vai até <one/>. Com todos os potes juntos iria até <all/>.",
+    "all_jars_offer_hint_on": "Com todos os potes juntos sua oferta vai até <all/> (um pote por CoinJoin: <one/>).",
+    "all_jars_applies_on_restart": "Vale quando o Earn iniciar de novo (pare e inicie para aplicar agora)."
   },
   "cheatsheet": {
     "title": "As Dicas",

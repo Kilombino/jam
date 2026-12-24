@@ -303,7 +303,8 @@
       "text_coin_not_spendable": "eingefroren: nicht ausgebbar",
       "text_coins_changed_one": "{{count}} dieser Coins wurde inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
       "text_coins_changed_other": "{{count}} dieser Coins wurden inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
-      "text_multi_jar": "Coins aus mehreren Gläsern werden kombiniert ({{jars}}): Sie werden öffentlich als Coins eines Besitzers verknüpft."
+      "text_multi_jar": "Coins aus mehreren Gläsern werden kombiniert ({{jars}}): Sie werden öffentlich als Coins eines Besitzers verknüpft.",
+      "text_multi_jar_coinjoin": "CoinJoin mit Coins aus mehreren Gläsern ({{jars}}): Deine Eingaben werden öffentlich als die eines Besitzers verknüpft; die CoinJoin-Ausgabe behält ihre Privatsphäre."
     },
     "confirm_abort_modal": {
       "title": "Zahlung abbrechen",
@@ -372,8 +373,10 @@
     "multi_jar": {
       "label": "Coins aus mehreren Gläsern kombinieren",
       "warning": "Eine Transaktion mit Coins aus mehreren Gläsern zeigt öffentlich, dass sie alle demselben Besitzer gehören. Das hebt die Trennung durch die Gläser auf, und spätere CoinJoins machen das nicht rückgängig. Nutze es nur, um bewusst zu konsolidieren. Alle nicht eingefrorenen, bestätigten Coins der gewählten Gläser werden zusammen ausgegeben; Fidelity Bonds sind nie dabei.",
+      "warning_coinjoin": "Deine Coins aus mehreren Gläsern werden in diesem CoinJoin zusammen als deine Eingaben ausgegeben, daher kann jeder sehen, dass sie demselben Besitzer gehören, und die Trennung zwischen diesen Gläsern geht verloren. Die CoinJoin-Ausgabe mit gleichem Betrag erhält weiterhin die Privatsphäre des CoinJoins. Alle nicht eingefrorenen Coins der gewählten Gläser mit genügend Bestätigungen werden ausgegeben; Fidelity Bonds sind nie dabei.",
       "label_jars": "Auch ausgeben aus:",
-      "summary": "{{coins}} Coins ({{total}} sats) werden zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}."
+      "summary": "{{coins}} Coins ({{total}} sats) werden zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}.",
+      "summary_coinjoin": "{{coins}} Coins ({{total}} sats) werden im CoinJoin zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}."
     }
   },
   "receive": {
@@ -532,8 +535,14 @@
       "point_even_jars": "Ein größeres Glas kann größere CoinJoins bedienen. Gleichmäßig auf die Gläser verteilt, ergeben dieselben Sats ein kleineres Maximalangebot.",
       "point_no_moves": "Verschiebe keine Coins zwischen Gläsern ohne CoinJoin: Eine normale Transaktion verknüpft sie.",
       "point_available": "„Verfügbar“ zählt eingefrorene Coins und den Fidelity Bond nicht mit.",
-      "point_jar0": "Normale Einzahlungen in Glas 0 (Apricot) werden nur dann in einem CoinJoin kombiniert, wenn der Schalter für Glas 0 oben an ist."
-    }
+      "point_jar0": "Normale Einzahlungen in Glas 0 (Apricot) werden nur dann in einem CoinJoin kombiniert, wenn der Schalter für Glas 0 oben an ist.",
+      "point_all_jars": "Mit „Alle Gläser zusammen nutzen“ kann ein CoinJoin Coins aus mehreren Gläsern nehmen (höchstens 10 Coins), und dein Angebot ist ihre Summe; das Wechselgeld geht in das Glas, das am meisten beigetragen hat, die Ausgabe ins nächste Glas."
+    },
+    "all_jars_label": "Alle Gläser zusammen nutzen (größere Angebote, weniger Privatsphäre für dich)",
+    "all_jars_warning": "Aktiviert kann ein CoinJoin deine Coins aus mehreren Gläsern zusammen ausgeben (auch Einzahlungen in Glas 0). Jeder kann dann in der Transaktion sehen, dass diese Coins demselben Besitzer gehören, was deine eigene Historie verknüpft: Die Gläser trennen nichts mehr. Die Privatsphäre der Taker ist nicht betroffen. Fidelity Bonds und eingefrorene Coins werden nie verwendet.",
+    "all_jars_offer_hint_off": "Ein Glas pro CoinJoin: Dein Angebot reicht bis <one/>. Mit allen Gläsern zusammen würde es bis <all/> reichen.",
+    "all_jars_offer_hint_on": "Mit allen Gläsern zusammen reicht dein Angebot bis <all/> (ein Glas pro CoinJoin: <one/>).",
+    "all_jars_applies_on_restart": "Das gilt, wenn Earn neu startet (stoppe und starte es, um es sofort anzuwenden)."
   },
   "cheatsheet": {
     "title": "Schummelzettel",

@@ -11,12 +11,18 @@ import type { AmountSats, JarIndex } from '@/types/global'
 export const isSweepableUtxo = (utxo: Utxo) => !utxo.frozen && !fb.utxo.isFidelityBond(utxo)
 
 /** A multi-jar send also needs confirmed coins (the engine refuses unconfirmed ones there). */
-const isMultiJarSpendableUtxo = (utxo: Utxo) => isSweepableUtxo(utxo) && utxo.confirmations >= 1
+const isMultiJarSpendableUtxo = (utxo: Utxo, minConfirmations = 1) =>
+  isSweepableUtxo(utxo) && utxo.confirmations >= Math.max(1, minConfirmations)
 
 export interface SweepOptions {
-  /** Coins of several jars (multi-jar direct send): confirmed coins only. */
+  /** Coins of several jars (multi-jar send): confirmed coins only. */
   multiJar?: boolean
+  /** With `multiJar`: the confirmations a coin needs (a CoinJoin needs the taker's `taker_utxo_age`). */
+  minConfirmations?: number
 }
+
+const spendableFor = (options: SweepOptions) =>
+  options.multiJar === true ? (utxo: Utxo) => isMultiJarSpendableUtxo(utxo, options.minConfirmations) : isSweepableUtxo
 
 export interface SweepSelection {
   /** The exact coins (`txid:vout`) a sweep spends, sent as `input_utxos`. */
@@ -37,7 +43,7 @@ const asJars = (jars: Jar | Jar[] | undefined): Jar[] => {
 
 /** What "Sweep" spends from the jar(s) right now: every unfrozen coin that is not a bond. */
 export const sweepSelection = (jars: Jar | Jar[] | undefined, options: SweepOptions = {}): SweepSelection => {
-  const spendable = options.multiJar === true ? isMultiJarSpendableUtxo : isSweepableUtxo
+  const spendable = spendableFor(options)
   const ordered = asJars(jars).toSorted((a, b) => a.jarIndex - b.jarIndex)
   const utxos = ordered.flatMap((jar) => jar.utxos)
   const spent = utxos.filter((utxo) => spendable(utxo))
@@ -57,7 +63,7 @@ export const unspendableSweepUtxos = (
   ids: string[] | undefined,
   options: SweepOptions = {},
 ): string[] => {
-  const spendable = options.multiJar === true ? isMultiJarSpendableUtxo : isSweepableUtxo
+  const spendable = spendableFor(options)
   const byId = new Map<string, Utxo>(asJars(jars).flatMap((jar) => jar.utxos.map((utxo) => [utxo.utxo, utxo] as const)))
   return (ids ?? []).filter((id) => {
     const utxo = byId.get(id)

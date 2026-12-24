@@ -632,6 +632,7 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
               }
               debug={isDeveloperMode}
               multiJarSupported={isFeatureSupported('xbt_multi_jar_direct_send') === true}
+              multiJarCoinjoinSupported={isFeatureSupported('xbt_multi_jar_coinjoin') === true}
               onSourceJarChange={setSourceJarIndex}
               onSourceJarClicked={onOpenUtxoSelector}
               sourceJarLabelButton={(errors) => {

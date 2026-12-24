@@ -332,6 +332,42 @@ describe('PaymentConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeEnabled()
   })
 
+  it('JoinBlaket: a CoinJoin with coins of several jars says the inputs get linked, not the output', () => {
+    const ids = ['aaaa', 'cccc'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
+    const jar2: Jar = {
+      ...destinationJar,
+      jarIndex: 2,
+      name: 'Jar two',
+      utxos: [makeUtxo({ utxo: ids[1], address: 'bcrt1qtwo', value: 200_000, confirmations: 6 })],
+    }
+    const jar0: Jar = {
+      ...sourceJar,
+      utxos: [makeUtxo({ utxo: ids[0], address: 'bcrt1qzero', value: 100_000, confirmations: 6 })],
+    }
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={{
+          ...baseValues,
+          isCoinJoin: true,
+          numCollaborators: 2,
+          allowMultiJar: true,
+          multiJarIndexes: [2],
+          multiJarUtxos: ids,
+          multiJarChangeJar: 0,
+        }}
+        meta={{ feeConfigValues, sourceJar: jar0, jars: [jar0, destinationJar, jar2] }}
+      />,
+    )
+    expect(screen.getByTestId('confirm-multi-jar')).toHaveTextContent(
+      'send.confirm_send_modal.text_multi_jar_coinjoin:{"jars":"Source jar, Jar two"}',
+    )
+    expect(screen.getAllByTestId('confirm-coin-jar').map((it) => it.textContent)).toEqual(['Source jar', 'Jar two'])
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeEnabled()
+  })
+
   it('says a CoinJoin combines jar 0 coins and lists all of them', () => {
     const ids = ['aaaa', 'bbbb', 'cccc'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
     const values: SendFormValues = {
