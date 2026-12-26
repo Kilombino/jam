@@ -5,7 +5,7 @@ import {
   stopcoinjoinOptions,
 } from '@joinmarket-webui/joinmarket-api-ts/@tanstack/react-query'
 import type { DirectSendRequest, DirectSendResponse, DoCoinjoinRequest } from '@joinmarket-webui/joinmarket-api-ts/jm'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangleIcon, CheckCircle2Icon, HourglassIcon, ListFilterIcon } from 'lucide-react'
 import type { SubmitHandler } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
@@ -27,6 +27,7 @@ import { useApiClient } from '@/hooks/useApiClient'
 import { useFeatures } from '@/hooks/useFeatures'
 import { useFeeConfigValidation } from '@/hooks/useFeeConfigValidation'
 import { useJmConfig } from '@/hooks/useJmConfig'
+import { useMultiJarSendPreview } from '@/hooks/useMultiJarChange'
 import type { UtxoId } from '@/hooks/useQueryUtxos'
 import { useRefreshSession } from '@/hooks/useRefreshSession'
 import { useTakerStatus } from '@/hooks/useTakerOutcome'
@@ -55,7 +56,7 @@ import {
   md0MergeInputUtxos,
   multiJarInputUtxos,
 } from './collaborativeSend'
-import { unspendableSweepUtxos } from './sweep'
+import { MULTI_JAR_CHANGE_JAR, unspendableSweepUtxos } from './sweep'
 import type { SendFormValues } from './types'
 
 interface SimpleAlert {
@@ -143,6 +144,43 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
       .filter((utxo) => (isCoinJoin ? true : !fb.utxo.isFidelityBond(utxo)))
       .toSorted((a, b) => a.confirmations - b.confirmations)
   }, [sourceJar, sendFromValuesAwaitingConfirmation?.isCoinJoin])
+
+  // JoinBlaket: a send with coins of several jars and its change to jar 0 at the
+  // address shown. For a direct send the engine previews it (not broadcast), so the
+  // confirmation shows the change amount and that the transaction pays that address.
+  const multiJarChangeValues =
+    sendFromValuesAwaitingConfirmation?.multiJarChangeAddress !== undefined &&
+    multiJarInputUtxos(sendFromValuesAwaitingConfirmation) !== undefined
+      ? sendFromValuesAwaitingConfirmation
+      : undefined
+  const multiJarPreviewRequest = useMemo(() => {
+    if (multiJarChangeValues === undefined || multiJarChangeValues.isCoinJoin === true) return undefined
+    if (multiJarChangeValues.amount?.isSweep === true) return undefined
+    try {
+      return buildNonCollaborativeSendRequest(multiJarChangeValues)
+    } catch (_ignoredOnPurpose) {
+      return undefined
+    }
+  }, [multiJarChangeValues])
+  const multiJarPreview = useMultiJarSendPreview(
+    walletFileName,
+    multiJarPreviewRequest,
+    showPaymentConfirmDialog && multiJarPreviewRequest !== undefined,
+  )
+  const multiJarChangeMeta = useMemo(() => {
+    const jar = jars.find((it) => it.jarIndex === MULTI_JAR_CHANGE_JAR)
+    if (multiJarChangeValues === undefined || jar === undefined) return undefined
+    const preview = multiJarPreview.data
+    return {
+      jar,
+      amount: preview !== undefined && preview.change_amount > 0 ? preview.change_amount : undefined,
+      loading: multiJarPreview.isFetching,
+      mismatch:
+        preview !== undefined &&
+        preview.change_address !== '' &&
+        preview.change_address !== multiJarChangeValues.multiJarChangeAddress,
+    }
+  }, [jars, multiJarChangeValues, multiJarPreview.data, multiJarPreview.isFetching])
 
   const destinationJar = useMemo(() => {
     const destinationJarIndex = sendFromValuesAwaitingConfirmation?.destination?.fromJar
@@ -245,6 +283,23 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
     coinjoinAttemptActive && !takerRunning,
   )
   const takerOutcome = isTerminalTakerStatus(takerStatusQuery.data) ? takerStatusQuery.data : undefined
+
+  // JoinBlaket: the jar 0 change address shown for coins of several jars is used up
+  // by a send, and a CoinJoin that failed after the makers saw it makes the engine
+  // hand out the next one: ask again once a send is over, so the form never shows
+  // (and sends) an address the engine would now refuse.
+  const queryClient = useQueryClient()
+  const refreshMultiJarChangeAddress = () =>
+    void queryClient.invalidateQueries({ queryKey: [walletFileName, 'xbt-multi-jar-change-address'] })
+  const takerOutcomeKey =
+    takerOutcome === undefined
+      ? undefined
+      : `${currentPaymentAttempt?.createdAt}:${takerOutcome.status}:${takerOutcome.txid}`
+  useEffect(() => {
+    if (takerOutcomeKey !== undefined) {
+      void queryClient.invalidateQueries({ queryKey: [walletFileName, 'xbt-multi-jar-change-address'] })
+    }
+  }, [queryClient, walletFileName, takerOutcomeKey])
 
   useEffect(() => {
     if (takerOutcome !== undefined && startCoinjoinMutationIsSuccess && !takerRunning) {
@@ -395,6 +450,8 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
         await triggerNonCollaborativeTransaction.mutateAsync(data)
       } catch (error: unknown) {
         console.error('Error while sending non-collaborative transaction', error)
+      } finally {
+        refreshMultiJarChangeAddress()
       }
     }
   }
@@ -448,6 +505,7 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
             destinationJar,
             destinationInSourceJar: isDestinationInSourceJar(addressSummary, sendFromValuesAwaitingConfirmation),
             jars,
+            multiJarChange: multiJarChangeMeta,
           }}
           debug={isDeveloperMode}
         />
@@ -633,18 +691,21 @@ export const SendPage = ({ walletFileName }: SendPageProps) => {
               debug={isDeveloperMode}
               multiJarSupported={isFeatureSupported('xbt_multi_jar_direct_send') === true}
               multiJarCoinjoinSupported={isFeatureSupported('xbt_multi_jar_coinjoin') === true}
+              multiJarChangeSupported={isFeatureSupported('xbt_multi_jar_change_address') === true}
               onSourceJarChange={setSourceJarIndex}
               onSourceJarClicked={onOpenUtxoSelector}
-              sourceJarLabelButton={(errors) => {
+              sourceJarLabelButton={(errors, openMultiJarCoins) => {
                 const errorSolvedByUtxoSelection = errors?.fromJar?.type === ERROR_SOURCE_JAR_NEEDS_MANUAL_COIN_CONTROL
                 const animate = utxoSelectionDialog.dialogProps.open === false && errorSolvedByUtxoSelection
+                // JoinBlaket: with coins of several jars, the coins of all the chosen jars (no freezing).
                 return (
                   <Button
                     type="button"
                     variant="outline"
                     className={animate ? 'animate-shake' : undefined}
-                    disabled={utxoSelectionDialog.utxoSelectorDisabled}
-                    onClick={onOpenUtxoSelector}
+                    disabled={openMultiJarCoins === undefined ? utxoSelectionDialog.utxoSelectorDisabled : false}
+                    onClick={openMultiJarCoins ?? onOpenUtxoSelector}
+                    data-testid="select-utxos-trigger"
                   >
                     <ListFilterIcon className={animate ? 'motion-safe:animate-bounce' : undefined} />
                     {t('show_utxos.text_select_utxos_tooltip')}

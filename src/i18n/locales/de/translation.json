@@ -304,7 +304,12 @@
       "text_coins_changed_one": "{{count}} dieser Coins wurde inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
       "text_coins_changed_other": "{{count}} dieser Coins wurden inzwischen eingefroren oder ausgegeben, daher kann diese Zahlung nicht wie angezeigt gesendet werden. Schließe diesen Dialog: Der Betrag folgt jetzt den Coins, die du ausgeben kannst.",
       "text_multi_jar": "Coins aus mehreren Gläsern werden kombiniert ({{jars}}): Sie werden öffentlich als Coins eines Besitzers verknüpft.",
-      "text_multi_jar_coinjoin": "CoinJoin mit Coins aus mehreren Gläsern ({{jars}}): Deine Eingaben werden öffentlich als die eines Besitzers verknüpft; die CoinJoin-Ausgabe behält ihre Privatsphäre."
+      "text_multi_jar_coinjoin": "CoinJoin mit Coins aus mehreren Gläsern ({{jars}}): Deine Eingaben werden öffentlich als die eines Besitzers verknüpft; die CoinJoin-Ausgabe behält ihre Privatsphäre.",
+      "label_change": "Wechselgeld",
+      "text_change_apricot": "Es werden Coins aus mehreren Jars ausgegeben, daher geht das Wechselgeld an {{jar}}, genau an diese Adresse. Der Betrag ist die Schätzung des Backends; die endgültige Gebühr kann ihn etwas verringern.",
+      "text_change_apricot_coinjoin": "Es werden Coins aus mehreren Jars ausgegeben, daher geht, was nach Betrag und Gebühren übrig bleibt, an {{jar}}, genau an diese Adresse.",
+      "text_change_none_sweep": "Keins: die gewählten Coins werden ganz gesendet, abzüglich der Gebühren.",
+      "text_change_mismatch": "Die Transaktion würde das Wechselgeld an eine andere Adresse zahlen: sie wird nicht gesendet."
     },
     "confirm_abort_modal": {
       "title": "Zahlung abbrechen",
@@ -372,11 +377,31 @@
     "toast_coin_selection_applied_all_other": "Auswahl übernommen: Alle {{count}} Coins dieses Glases können ausgegeben werden; keiner ist eingefroren.",
     "multi_jar": {
       "label": "Coins aus mehreren Gläsern kombinieren",
-      "warning": "Eine Transaktion mit Coins aus mehreren Gläsern zeigt öffentlich, dass sie alle demselben Besitzer gehören. Das hebt die Trennung durch die Gläser auf, und spätere CoinJoins machen das nicht rückgängig. Nutze es nur, um bewusst zu konsolidieren. Alle nicht eingefrorenen, bestätigten Coins der gewählten Gläser werden zusammen ausgegeben; Fidelity Bonds sind nie dabei.",
-      "warning_coinjoin": "Deine Coins aus mehreren Gläsern werden in diesem CoinJoin zusammen als deine Eingaben ausgegeben, daher kann jeder sehen, dass sie demselben Besitzer gehören, und die Trennung zwischen diesen Gläsern geht verloren. Die CoinJoin-Ausgabe mit gleichem Betrag erhält weiterhin die Privatsphäre des CoinJoins. Alle nicht eingefrorenen Coins der gewählten Gläser mit genügend Bestätigungen werden ausgegeben; Fidelity Bonds sind nie dabei.",
+      "warning": "Eine Transaktion mit Coins aus mehreren Jars zeigt öffentlich, dass sie alle demselben Besitzer gehören. Das hebt die Trennung auf, die dir die Jars geben, und spätere CoinJoins holen sie nicht zurück. Nutze es nur zum bewussten Konsolidieren. Standardmäßig werden alle nicht eingefrorenen, bestätigten Coins der gewählten Jars zusammen ausgegeben; mit „Select UTXOs“ kannst du nur einige wählen. Fidelity Bonds sind nie dabei.",
+      "warning_coinjoin": "Deine Coins aus mehreren Jars werden in diesem CoinJoin zusammen als deine Inputs ausgegeben, also kann jeder sehen, dass sie demselben Besitzer gehören, und die Trennung zwischen diesen Jars geht verloren. Der CoinJoin-Output mit gleichem Betrag behält die Privatsphäre des CoinJoins. Standardmäßig werden alle nicht eingefrorenen Coins der gewählten Jars mit genug Bestätigungen ausgegeben; mit „Select UTXOs“ kannst du nur einige wählen. Fidelity Bonds sind nie dabei.",
       "label_jars": "Auch ausgeben aus:",
       "summary": "{{coins}} Coins ({{total}} sats) werden zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}.",
-      "summary_coinjoin": "{{coins}} Coins ({{total}} sats) werden im CoinJoin zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}."
+      "summary_coinjoin": "{{coins}} Coins ({{total}} sats) werden im CoinJoin zusammen ausgegeben. Wechselgeld geht zurück an {{jar}}.",
+      "summary_jars": "{{coins}} Coins ({{total}} sats) aus {{jars}} werden zusammen ausgegeben.",
+      "summary_jars_coinjoin": "{{coins}} Coins ({{total}} sats) aus {{jars}} werden im CoinJoin zusammen ausgegeben.",
+      "summary_excluded_one": "({{count}} Coin ausgelassen)",
+      "summary_excluded_other": "({{count}} Coins ausgelassen)",
+      "button_select_coins": "Select UTXOs",
+      "change_to_jar": "Coins aus mehreren Jars: Wechselgeld geht an {{jar}}, an diese Adresse:",
+      "change_to_jar_coinjoin": "Coins aus mehreren Jars: dein Wechselgeld aus diesem CoinJoin geht an {{jar}}, an diese Adresse:",
+      "change_none_sweep": "Kein Wechselgeld: die gewählten Coins werden ganz gesendet, abzüglich der Gebühren.",
+      "change_address_loading": "Wechselgeld-Adresse wird geholt…",
+      "change_address_error": "Die Wechselgeld-Adresse in {{jar}} konnte nicht geladen werden, daher ist dieses Senden gesperrt. Versuche es gleich noch einmal.",
+      "coins_dialog_title": "Select UTXOs aus den gewählten Jars",
+      "coins_dialog_subtitle": "Wähle die Coins, die dieses Senden zusammenführt, zum Beispiel nur die, die du am dringendsten konsolidieren willst. Nichts wird eingefroren: ausgelassene Coins bleiben einfach, wo sie sind. Eingefrorene Coins, Fidelity Bonds und Coins ohne genug Bestätigungen können nicht gewählt werden.",
+      "coins_dialog_jar_summary": "{{picked}} von {{eligible}} Coins · {{total}} sats",
+      "coins_dialog_all": "Alle",
+      "coins_dialog_none": "Keine",
+      "coins_dialog_confirmations": "{{confs}} Best.",
+      "coins_dialog_total": "Gewählt: {{coins}} Coins, {{total}} sats",
+      "coin_block_frozen": "eingefroren",
+      "coin_block_bond": "Fidelity Bond",
+      "coin_block_unconfirmed": "nicht genug Bestätigungen"
     }
   },
   "receive": {

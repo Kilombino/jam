@@ -25,8 +25,23 @@ const h = vi.hoisted(() => {
     maxCoinjoin: undefined as Record<string, unknown> | undefined,
     maxCoinjoinMerged: undefined as Record<string, unknown> | undefined,
     maxCoinjoinCalls: [] as { parameters: Record<string, unknown>; enabled: boolean }[],
+    changeAddress: undefined as string | undefined,
+    changeAddressError: false,
+    changeAddressCalls: [] as boolean[],
   }
 })
+
+vi.mock('@/hooks/useMultiJarChange', () => ({
+  useMultiJarChangeAddress: (_wallet: string, _refreshKey: string, enabled: boolean) => {
+    h.changeAddressCalls.push(enabled)
+    if (!enabled) return { data: undefined, isLoading: false, isError: false }
+    return {
+      data: h.changeAddress === undefined ? undefined : { address: h.changeAddress, mixdepth: 0, index: 3 },
+      isLoading: h.changeAddress === undefined && !h.changeAddressError,
+      isError: h.changeAddressError,
+    }
+  },
+}))
 
 vi.mock('@/hooks/useTakerOutcome', () => ({
   useMaxCoinjoin: (_wallet: string, parameters: Record<string, unknown>, enabled: boolean) => {
@@ -89,7 +104,7 @@ vi.mock('@/lib/utils', async (importOriginal) => ({
 }))
 
 vi.mock('../ui/jam/Address', () => ({
-  Address: () => <div data-testid="address" />,
+  Address: ({ value }: { value?: string }) => <div data-testid="address">{value}</div>,
 }))
 
 vi.mock('@/components/ui/jam/Balance', () => ({
@@ -178,7 +193,9 @@ const readMulti = () => {
   return JSON.parse(valuesJson) as {
     multiJarUtxos?: string[]
     multiJarChangeJar?: number
-    amount?: { sweepUtxos?: string[]; sweepAmount?: number }
+    multiJarChangeAddress?: string
+    multiJarExcludedUtxos?: string[]
+    amount?: { sweepUtxos?: string[]; sweepAmount?: number; isSweep?: boolean }
   }
 }
 
@@ -209,6 +226,34 @@ const selectJar0AndType = async (amount: string) => {
   fireEvent.change(screen.getByPlaceholderText('send.placeholder_amount_input'), { target: { value: amount } })
   await flushActUpdates()
 }
+
+// JoinBlaket xbt19 helpers
+const fourJars = (base: Jar[]) =>
+  [
+    ...threeJars(base),
+    {
+      ...base[1],
+      jarIndex: 2,
+      name: 'Jar 2',
+      utxos: [coin('e', { value: 300_000 }), coin('h', { value: 40_000 }), coin('k', { value: 70_000, frozen: true })],
+    },
+  ].filter((_jar, index) => index !== 2) as unknown as Jar[]
+// direct send from Jar 2 with Jar 1 ticked: Apricot (jar 0) is neither source nor ticked
+const fromJar2WithJar1 = async () => {
+  fireEvent.click(screen.getByText('Jar 2'))
+  fireEvent.click(screen.getByText('send.sending_options'))
+  await flushActUpdates()
+  fireEvent.click(screen.getByLabelText('send.toggle_coinjoin'))
+  await flushActUpdates()
+  fireEvent.click(screen.getByLabelText('send.multi_jar.label'))
+  await flushActUpdates()
+  fireEvent.click(screen.getByTestId('multi-jar-jar-1'))
+  await flushActUpdates()
+}
+const dialogCheckbox = (tag: string) =>
+  document.querySelector<HTMLButtonElement>(
+    `[data-testid="multi-jar-utxo-checkbox"][data-utxo="${CSS.escape(coin(tag).utxo)}"]`,
+  )!
 
 describe('SendForm', () => {
   const mockJars = [
@@ -270,6 +315,9 @@ describe('SendForm', () => {
     h.maxCoinjoin = undefined
     h.maxCoinjoinMerged = undefined
     h.maxCoinjoinCalls = []
+    h.changeAddress = 'bcrt1qapricotchange0000000000000000000000000'
+    h.changeAddressError = false
+    h.changeAddressCalls = []
   })
 
   it('renders the core fields', () => {
@@ -600,6 +648,148 @@ describe('SendForm', () => {
         inputUtxos: [coin('a').utxo, coin('c').utxo, coin('e').utxo],
         multiJar: true,
       })
+    })
+  })
+
+  describe('JoinBlaket xbt19: coin control across jars, change to Apricot at the shown address', () => {
+    const APRICOT = 'bcrt1qapricotchange0000000000000000000000000'
+    const renderXbt19 = (
+      extra: { change?: boolean; labelButton?: boolean; onSubmit?: () => void; coinjoin?: boolean } = {},
+    ) =>
+      render(
+        <SendForm
+          onSubmit={extra.onSubmit ?? vi.fn()}
+          walletFileName="test.jmdat"
+          jars={fourJars(mockJars)}
+          walletBalanceSummary={mockBalanceSummary}
+          addressSummary={mockAddressSummary}
+          feeConfigValues={mockFeeConfigValues}
+          multiJarSupported
+          multiJarCoinjoinSupported
+          multiJarChangeSupported={extra.change ?? true}
+          sourceJarLabelButton={
+            extra.labelButton
+              ? (_errors, openMultiJarCoins) => (
+                  <button type="button" data-testid="label-select-utxos" onClick={openMultiJarCoins}>
+                    {openMultiJarCoins === undefined ? 'per-jar' : 'all-jars'}
+                  </button>
+                )
+              : undefined
+          }
+          debug
+        />,
+      )
+    it('sends the change of coins of two jars to Apricot, at the address the engine gave, from any source', async () => {
+      renderXbt19()
+      await fromJar2WithJar1()
+      expect(readMulti()).toMatchObject({
+        multiJarUtxos: [coin('c').utxo, coin('e').utxo, coin('h').utxo],
+        multiJarChangeJar: 1, // the request's mixdepth: lowest jar of the inputs
+        multiJarChangeAddress: APRICOT,
+      })
+      expect(screen.getByTestId('multi-jar-change-address')).toHaveTextContent(APRICOT)
+      expect(screen.getByTestId('multi-jar-change')).toHaveTextContent('send.multi_jar.change_to_jar {"jar":"Jar 0"}')
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('send.multi_jar.summary_jars')
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('"jars":"Jar 1 + Jar 2"')
+      expect(h.changeAddressCalls.at(-1)).toBe(true)
+    })
+
+    it('"Select UTXOs" lists the coins of every chosen jar, by jar, and spends exactly the picked ones', async () => {
+      renderXbt19({ labelButton: true })
+      expect(screen.getByTestId('label-select-utxos')).toHaveTextContent('per-jar')
+      await fromJar2WithJar1()
+      expect(screen.getByTestId('label-select-utxos')).toHaveTextContent('all-jars')
+      fireEvent.click(screen.getByTestId('label-select-utxos'))
+      await flushActUpdates()
+      expect(screen.getByTestId('multi-jar-utxo-dialog')).toBeInTheDocument()
+      expect(screen.getByTestId('multi-jar-utxo-jar-1')).toBeInTheDocument()
+      expect(screen.getByTestId('multi-jar-utxo-jar-2')).toBeInTheDocument()
+      expect(screen.queryByTestId('multi-jar-utxo-jar-0')).not.toBeInTheDocument()
+      // frozen and unconfirmed coins are listed but cannot be picked
+      expect(dialogCheckbox('k')).toBeDisabled()
+      expect(dialogCheckbox('d')).toBeDisabled()
+      expect(dialogCheckbox('e')).toHaveAttribute('data-state', 'checked')
+      // keep only the small coins of Jar 2 and the one of Jar 1: leave out 'e'
+      fireEvent.click(dialogCheckbox('e'))
+      await flushActUpdates()
+      fireEvent.click(screen.getByTestId('multi-jar-utxo-dialog-apply'))
+      await flushActUpdates()
+      expect(screen.queryByTestId('multi-jar-utxo-dialog')).not.toBeInTheDocument()
+      expect(readMulti()).toMatchObject({
+        multiJarUtxos: [coin('c').utxo, coin('h').utxo],
+        multiJarExcludedUtxos: [coin('e').utxo],
+        multiJarChangeAddress: APRICOT,
+      })
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('"coins":2')
+      expect(screen.getByTestId('multi-jar-excluded')).toHaveTextContent('send.multi_jar.summary_excluded {"count":1}')
+    })
+
+    it('max/sweep spends the total of exactly the picked coins, without change and without freezing', async () => {
+      renderXbt19()
+      await fromJar2WithJar1()
+      fireEvent.click(screen.getByTestId('multi-jar-select-coins'))
+      await flushActUpdates()
+      fireEvent.click(dialogCheckbox('e'))
+      fireEvent.click(screen.getByTestId('multi-jar-utxo-dialog-apply'))
+      await flushActUpdates()
+      fireEvent.click(document.querySelector('#btn-sweep-trigger')!)
+      await waitFor(() =>
+        expect(readMulti().amount).toMatchObject({
+          isSweep: true,
+          sweepUtxos: [coin('c').utxo, coin('h').utxo],
+          sweepAmount: 240_000,
+        }),
+      )
+      expect(screen.getByTestId('multi-jar-change-none')).toHaveTextContent('send.multi_jar.change_none_sweep')
+      expect(screen.getByTestId('sweep-multi-jar-badges')).toHaveTextContent('Jar 1')
+      expect(screen.getByTestId('sweep-multi-jar-badges')).toHaveTextContent('Jar 2')
+      expect(readMulti().amount?.sweepUtxos).not.toContain(coin('k').utxo) // the frozen coin stays out
+    })
+
+    it('a pick from one jar only is a single-jar send: change back to that jar, no Apricot address', async () => {
+      renderXbt19()
+      await fromJar2WithJar1()
+      fireEvent.click(screen.getByTestId('multi-jar-select-coins'))
+      await flushActUpdates()
+      fireEvent.click(dialogCheckbox('c')) // nothing left from Jar 1
+      fireEvent.click(screen.getByTestId('multi-jar-utxo-dialog-apply'))
+      await flushActUpdates()
+      expect(readMulti()).toMatchObject({ multiJarUtxos: [coin('e').utxo, coin('h').utxo], multiJarChangeJar: 2 })
+      expect(readMulti().multiJarChangeAddress).toBeUndefined()
+      expect(screen.queryByTestId('multi-jar-change')).not.toBeInTheDocument()
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('send.multi_jar.summary {')
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('"jar":"Jar 2"')
+    })
+
+    it('cannot send while the Apricot change address is missing', async () => {
+      h.changeAddress = undefined
+      h.changeAddressError = true
+      renderXbt19()
+      await fromJar2WithJar1()
+      expect(screen.getByTestId('multi-jar-change')).toHaveTextContent('send.multi_jar.change_address_error')
+      expect(submitButton()).toBeDisabled()
+    })
+
+    it('a multi-jar CoinJoin also takes the Apricot change address', async () => {
+      h.maxCoinjoin = { mixdepth: 1, max_sendable: 500_000, max_selectable: 540_000, limited_by: 'balance' }
+      renderXbt19()
+      fireEvent.click(screen.getByText('Jar 2'))
+      await flushActUpdates()
+      fireEvent.click(screen.getByLabelText('send.multi_jar.label'))
+      await flushActUpdates()
+      fireEvent.click(screen.getByTestId('multi-jar-jar-1'))
+      await flushActUpdates()
+      expect(readMulti()).toMatchObject({ multiJarChangeAddress: APRICOT, multiJarChangeJar: 1 })
+      expect(screen.getByTestId('multi-jar-change')).toHaveTextContent('send.multi_jar.change_to_jar_coinjoin')
+    })
+
+    it('an engine without xbt_multi_jar_change_address: no address asked, change to the lowest jar as before', async () => {
+      renderXbt19({ change: false })
+      await fromJar2WithJar1()
+      expect(h.changeAddressCalls.every((enabled) => !enabled)).toBe(true)
+      expect(readMulti().multiJarChangeAddress).toBeUndefined()
+      expect(screen.queryByTestId('multi-jar-change')).not.toBeInTheDocument()
+      expect(screen.getByTestId('multi-jar-summary')).toHaveTextContent('"jar":"Jar 1"')
     })
   })
 

@@ -14,6 +14,7 @@ import { MAX_NUM_COLLABORATORS } from '@/constants/jam'
 import { JM_MINIMUM_MAKERS_DEFAULT, JM_TAKER_UTXO_AGE } from '@/constants/jm'
 import { useDetectNetwork, type AddressSummary, type Jar } from '@/context/JamWalletInfoContext'
 import { useApiClient } from '@/hooks/useApiClient'
+import { useMultiJarChangeAddress } from '@/hooks/useMultiJarChange'
 import { useQueryOrderbook } from '@/hooks/useQueryOrderbook'
 import { useMaxCoinjoin } from '@/hooks/useTakerOutcome'
 import type { BalanceSummary } from '@/lib/balanceSummary'
@@ -47,6 +48,7 @@ import { MakerLiquidityWarning } from './MakerLiquidityWarning'
 import { MaxCoinjoinHint } from './MaxCoinjoinHint'
 import { Md0MergeOptIn } from './Md0MergeOptIn'
 import { MultiJarOptIn } from './MultiJarOptIn'
+import { MultiJarUtxoDialog } from './MultiJarUtxoDialog'
 import { SatsAmountInput } from './SatsAmountInput'
 import { SendCoinjoinPreconditionAlert } from './SendCoinjoinPreconditionAlert'
 import {
@@ -58,7 +60,7 @@ import {
 import { TxFeeForm } from './TxFeeForm'
 import { isMd0MergeOptIn, txFeeRequestValue } from './collaborativeSend'
 import { estimateMaxCollaboratorFee } from './feeEstimate'
-import { sweepSelection } from './sweep'
+import { MULTI_JAR_CHANGE_JAR, multiJarSelection, sweepSelection } from './sweep'
 import type { SendFormValues } from './types'
 
 // JoinBlaket: keep the orderbook behind the maker liquidity warning fresh (see useQueryOrderbook below)
@@ -125,7 +127,14 @@ interface SendFormProps {
   onSubmit: SubmitHandler<SendFormValues>
   onSourceJarChange?: (jarIndex: JarIndex | undefined) => void
   onSourceJarClicked?: (jarIndex: JarIndex | undefined) => void
-  sourceJarLabelButton?: (errors?: FieldErrors<{ fromJar: number }>) => React.ReactElement
+  /**
+   * JoinBlaket: with coins of several jars, `openMultiJarCoins` is given: "Select
+   * UTXOs" then lists the coins of all the chosen jars (no freezing).
+   */
+  sourceJarLabelButton?: (
+    errors?: FieldErrors<{ fromJar: number }>,
+    openMultiJarCoins?: () => void,
+  ) => React.ReactElement
   minNumberOfCollaborators?: number
   feeConfigValues: JamFeeConfigValues
   walletFileName: WalletFileName
@@ -138,6 +147,11 @@ interface SendFormProps {
   multiJarSupported?: boolean
   /** JoinBlaket: the engine takes CoinJoins with coins of several jars (`xbt_multi_jar_coinjoin`). */
   multiJarCoinjoinSupported?: boolean
+  /**
+   * JoinBlaket: the engine sends the change of a send with coins of several jars
+   * to jar 0 at an address shown first (`xbt_multi_jar_change_address`).
+   */
+  multiJarChangeSupported?: boolean
 }
 
 export function SendForm({
@@ -156,11 +170,13 @@ export function SendForm({
   debug,
   multiJarSupported = false,
   multiJarCoinjoinSupported = false,
+  multiJarChangeSupported = false,
 }: SendFormProps) {
   const { t } = useTranslation()
 
   const [showAddressFromJarSelectorDialog, setShowAddressFromJarSelectorDialog] = useState(false)
   const [showQrScannerDialog, setShowQrScannerDialog] = useState(false)
+  const [showMultiJarUtxoDialog, setShowMultiJarUtxoDialog] = useState(false)
 
   const { network } = useDetectNetwork()
 
@@ -208,6 +224,7 @@ export function SendForm({
   const allowMd0Merge = useWatch({ control, name: 'allowMd0Merge' })
   const allowMultiJar = useWatch({ control, name: 'allowMultiJar' })
   const multiJarIndexes = useWatch({ control, name: 'multiJarIndexes' })
+  const multiJarExcludedUtxos = useWatch({ control, name: 'multiJarExcludedUtxos' })
   // JoinBlaket: sending to an address of the source jar is allowed, with a warning
   const destinationInSourceJar = useMemo(
     () =>
@@ -290,22 +307,49 @@ export function SendForm({
     const extra = jars.filter((jar) => jar.jarIndex !== sourceJar.jarIndex && multiJarIndexes?.includes(jar.jarIndex))
     return [sourceJar, ...extra]
   }, [multiJarActive, sourceJar, jars, multiJarIndexes])
+  // JoinBlaket: coin control across the chosen jars ("Select UTXOs" without freezing):
+  // every eligible coin is spent except the ones the user left out.
   const currentSweep = useMemo(
-    () => (multiJarActive ? sweepSelection(multiJarJars, multiJarOptions) : sweepSelection(sourceJar)),
-    [multiJarActive, multiJarJars, multiJarOptions, sourceJar],
+    () =>
+      multiJarActive
+        ? multiJarSelection(multiJarJars, multiJarOptions, multiJarExcludedUtxos)
+        : sweepSelection(sourceJar),
+    [multiJarActive, multiJarJars, multiJarOptions, multiJarExcludedUtxos, sourceJar],
   )
+  const multiJarExcludedCount = useMemo(() => {
+    if (!multiJarActive) return 0
+    return sweepSelection(multiJarJars, multiJarOptions).ids.length - currentSweep.ids.length
+  }, [multiJarActive, multiJarJars, multiJarOptions, currentSweep.ids.length])
   const multiJarIdsKey = multiJarActive ? currentSweep.ids.join(',') : ''
   const multiJarChangeJar = multiJarActive ? currentSweep.jarIndexes[0] : undefined
+  // JoinBlaket: coins of two or more jars send their change to jar 0 (Apricot), at the
+  // address the engine reserved and this form shows (engine >= 0.45.0-xbt6).
+  const multiJarToApricot = multiJarActive && multiJarChangeSupported && currentSweep.jarIndexes.length >= 2
+  const jarsCoinsKey = useMemo(
+    () => jars.map((jar) => jar.utxos.map((utxo) => `${utxo.utxo}:${utxo.frozen ? 1 : 0}`).join(',')).join('|'),
+    [jars],
+  )
+  const multiJarChangeAddressQuery = useMultiJarChangeAddress(
+    walletFileName,
+    jarsCoinsKey,
+    multiJarToApricot && !disabled,
+  )
+  const multiJarChangeAddress = multiJarToApricot ? multiJarChangeAddressQuery.data?.address : undefined
+  const apricotJar = jars.find((jar) => jar.jarIndex === MULTI_JAR_CHANGE_JAR)
   useEffect(() => {
     setValue('multiJarUtxos', multiJarIdsKey === '' ? undefined : multiJarIdsKey.split(','))
     setValue('multiJarChangeJar', multiJarChangeJar)
     // re-check "amount exceeds balance" against the new set, once an amount was typed
     if (multiJarIdsKey !== '' && getValues('amount.amount') !== undefined) void trigger('amount.amount')
   }, [setValue, getValues, trigger, multiJarIdsKey, multiJarChangeJar])
+  useEffect(() => {
+    setValue('multiJarChangeAddress', multiJarChangeAddress)
+  }, [setValue, multiJarChangeAddress])
   // The opt-in is per send: it goes back off for a CoinJoin or another source jar.
   useEffect(() => {
     setValue('allowMultiJar', false)
     setValue('multiJarIndexes', [])
+    setValue('multiJarExcludedUtxos', [])
   }, [setValue, sourceJarIndex, isCoinJoin])
   const currentSweepKey = currentSweep.ids.join(',')
   useEffect(() => {
@@ -449,6 +493,9 @@ export function SendForm({
   // JoinBlaket: each maker must cover the whole amount alone (warning only, see MakerLiquidityWarning)
   const amountForMakerLiquidity = isSweep === true ? values.amount?.sweepAmount : amountAsNumber
 
+  // JoinBlaket: never send coins of several jars without showing where the change goes.
+  const multiJarChangeAddressMissing = multiJarToApricot && isSweep !== true && multiJarChangeAddress === undefined
+
   const doOnSubmit = handleSubmit(onSubmit)
 
   const applyBip21Result = useCallback(
@@ -501,6 +548,16 @@ export function SendForm({
         }}
       />
       <QrScannerDialog open={showQrScannerDialog} onOpenChange={setShowQrScannerDialog} onScan={applyBip21Result} />
+      {multiJarActive && (
+        <MultiJarUtxoDialog
+          open={showMultiJarUtxoDialog}
+          onOpenChange={setShowMultiJarUtxoDialog}
+          jars={multiJarJars}
+          sweepOptions={multiJarOptions}
+          excludedIds={multiJarExcludedUtxos ?? []}
+          onApply={(excluded) => setValue('multiJarExcludedUtxos', excluded, { shouldValidate: true })}
+        />
+      )}
 
       <FormProvider
         control={control}
@@ -516,7 +573,10 @@ export function SendForm({
             <Field className="space-y-4" data-invalid={errors.source?.fromJar !== undefined}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <FieldLabel>{t('send.label_source_jar')}</FieldLabel>
-                {sourceJarLabelButton?.(errors.source)}
+                {sourceJarLabelButton?.(
+                  errors.source,
+                  multiJarActive ? () => setShowMultiJarUtxoDialog(true) : undefined,
+                )}
               </div>
               <div className="flex flex-1 flex-row flex-wrap items-start justify-around gap-8">
                 {jars.map((jar, index) => {
@@ -538,7 +598,8 @@ export function SendForm({
                       isSelected={isSelected}
                       onClick={() => {
                         if (isSelected) {
-                          onSourceJarClicked?.(sourceJarIndex)
+                          if (multiJarActive) setShowMultiJarUtxoDialog(true)
+                          else onSourceJarClicked?.(sourceJarIndex)
                         }
                       }}
                       onSelect={() => {
@@ -749,9 +810,25 @@ export function SendForm({
                     <Balance valueString={values.amount.sweepAmount.toFixed(0)} />
                   )}
 
-                  <Badge className="shrink-0 text-sm" variant={jarBadgeVariant(sourceJar?.jarIndex)}>
-                    {sourceJar?.name} <span className="text-xs">#{sourceJar?.jarIndex}</span>
-                  </Badge>
+                  {multiJarActive && currentSweep.jarIndexes.length > 0 ? (
+                    <div className="flex flex-wrap gap-1" data-testid="sweep-multi-jar-badges">
+                      {jars
+                        .filter((jar) => currentSweep.jarIndexes.includes(jar.jarIndex))
+                        .map((jar) => (
+                          <Badge
+                            key={jar.jarIndex}
+                            className="shrink-0 text-sm"
+                            variant={jarBadgeVariant(jar.jarIndex)}
+                          >
+                            {jar.name} <span className="text-xs">#{jar.jarIndex}</span>
+                          </Badge>
+                        ))}
+                    </div>
+                  ) : (
+                    <Badge className="shrink-0 text-sm" variant={jarBadgeVariant(sourceJar?.jarIndex)}>
+                      {sourceJar?.name} <span className="text-xs">#{sourceJar?.jarIndex}</span>
+                    </Badge>
+                  )}
                 </div>
 
                 <Button
@@ -828,6 +905,22 @@ export function SendForm({
                   coinCount={multiJarActive ? currentSweep.ids.length : 0}
                   coinTotal={currentSweep.amount}
                   changeJarName={jars.find((jar) => jar.jarIndex === multiJarChangeJar)?.name}
+                  spentJarNames={jars
+                    .filter((jar) => currentSweep.jarIndexes.includes(jar.jarIndex))
+                    .map((jar) => jar.name)}
+                  onSelectCoins={multiJarActive ? () => setShowMultiJarUtxoDialog(true) : undefined}
+                  excludedCount={multiJarExcludedCount}
+                  apricotChange={
+                    multiJarToApricot
+                      ? {
+                          jarName: apricotJar?.name ?? `#${MULTI_JAR_CHANGE_JAR}`,
+                          address: multiJarChangeAddress,
+                          loading: multiJarChangeAddressQuery.isLoading,
+                          error: multiJarChangeAddressQuery.isError && isSweep !== true,
+                          sweep: isSweep === true,
+                        }
+                      : undefined
+                  }
                 />
               )}
               {isCoinJoin === true && (
@@ -947,7 +1040,7 @@ export function SendForm({
                     ? 'secondary'
                     : undefined
             }
-            disabled={disabled || isSubmitting || amountTooLargeForCoinjoin}
+            disabled={disabled || isSubmitting || amountTooLargeForCoinjoin || multiJarChangeAddressMissing}
             className="w-full"
             size="xxl"
           >

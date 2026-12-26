@@ -6,8 +6,14 @@ import { useDeveloperMode } from '@/store/jamSettingsStore'
 
 // JoinBlaket: `xbt_multi_jar_direct_send` = direct sends with coins of several jars,
 // `xbt_multi_jar_coinjoin` = the same for CoinJoins, `xbt_maker_all_jars` = Earn's
-// "use all jars together" switch (/api/v1/xbt/maker-all-jars)
-type SupportedFeature = 'logs' | 'xbt_multi_jar_direct_send' | 'xbt_multi_jar_coinjoin' | 'xbt_maker_all_jars' // add on demand
+// "use all jars together" switch (/api/v1/xbt/maker-all-jars), `xbt_multi_jar_change_address` =
+// change of a send with coins of several jars to jar 0 at an address shown first
+type SupportedFeature =
+  | 'logs'
+  | 'xbt_multi_jar_direct_send'
+  | 'xbt_multi_jar_coinjoin'
+  | 'xbt_maker_all_jars'
+  | 'xbt_multi_jar_change_address' // add on demand
 
 type FeatureItem = {
   name: string

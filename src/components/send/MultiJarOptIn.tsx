@@ -1,8 +1,10 @@
 import { useId } from 'react'
-import { AlertTriangleIcon } from 'lucide-react'
+import { AlertTriangleIcon, ListFilterIcon, UndoDotIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Address } from '@/components/ui/jam/Address'
 import { Label } from '@/components/ui/label'
 import type { Jar } from '@/context/JamWalletInfoContext'
 import { formatSats } from '@/lib/utils'
@@ -26,13 +28,33 @@ interface MultiJarOptInProps {
   coinCount: number
   coinTotal: number
   changeJarName?: string
+  /** JoinBlaket: the names of the jars the chosen coins come from. */
+  spentJarNames?: string[]
+  /** Opens "Select UTXOs" for the coins of the chosen jars (no freezing). */
+  onSelectCoins?: () => void
+  /** How many eligible coins of the chosen jars are left out. */
+  excludedCount?: number
+  /**
+   * JoinBlaket: coins of two or more jars with an engine that sends the change to
+   * jar 0 at a shown address. `undefined` = the older behaviour (`changeJarName`).
+   */
+  apricotChange?: {
+    jarName: string
+    address?: string
+    loading: boolean
+    error: boolean
+    /** Sweep: no change at all. */
+    sweep: boolean
+  }
 }
 
 /**
  * JoinBlaket: "Combine coins from several jars" for a direct send or, with an
  * engine that has `xbt_multi_jar_coinjoin`, a CoinJoin. Ticked, the send spends
- * every unfrozen, confirmed coin of the source jar and of the jars ticked here,
- * together; fidelity bonds are never among them. That links the jars publicly
+ * the unfrozen, confirmed coins of the source jar and of the jars ticked here,
+ * together (all of them, or the ones picked in "Select UTXOs"); fidelity bonds
+ * are never among them. With coins of two or more jars the change goes to jar 0
+ * (Apricot), at the full address shown here (`apricotChange`). That links the jars publicly
  * (in a CoinJoin: your inputs; the equal-amount output keeps its privacy), hence
  * the warning.
  */
@@ -49,6 +71,10 @@ export const MultiJarOptIn = ({
   coinCount,
   coinTotal,
   changeJarName,
+  spentJarNames = [],
+  onSelectCoins,
+  excludedCount = 0,
+  apricotChange,
 }: MultiJarOptInProps) => {
   const { t } = useTranslation()
   const id = useId()
@@ -106,14 +132,74 @@ export const MultiJarOptIn = ({
                 })}
             </div>
           </div>
-          {changeJarName !== undefined && coinCount > 0 && (
-            <p className="text-sm font-semibold" data-testid="multi-jar-summary">
-              {t(coinjoin ? 'send.multi_jar.summary_coinjoin' : 'send.multi_jar.summary', {
-                coins: coinCount,
-                total: formatSats(coinTotal),
-                jar: changeJarName,
-              })}
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {coinCount > 0 && (apricotChange !== undefined || changeJarName !== undefined) ? (
+              <p className="text-sm font-semibold" data-testid="multi-jar-summary">
+                {apricotChange !== undefined
+                  ? t(coinjoin ? 'send.multi_jar.summary_jars_coinjoin' : 'send.multi_jar.summary_jars', {
+                      coins: coinCount,
+                      total: formatSats(coinTotal),
+                      jars: spentJarNames.join(' + '),
+                    })
+                  : t(coinjoin ? 'send.multi_jar.summary_coinjoin' : 'send.multi_jar.summary', {
+                      coins: coinCount,
+                      total: formatSats(coinTotal),
+                      jar: changeJarName,
+                    })}
+                {excludedCount > 0 && (
+                  <span className="text-muted-foreground font-normal" data-testid="multi-jar-excluded">
+                    {' '}
+                    {t('send.multi_jar.summary_excluded', { count: excludedCount })}
+                  </span>
+                )}
+              </p>
+            ) : (
+              <span />
+            )}
+            {onSelectCoins !== undefined && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={disabled}
+                onClick={onSelectCoins}
+                data-testid="multi-jar-select-coins"
+              >
+                <ListFilterIcon /> {t('send.multi_jar.button_select_coins')}
+              </Button>
+            )}
+          </div>
+          {apricotChange !== undefined && coinCount > 0 && (
+            <Alert variant={apricotChange.error ? 'destructive' : 'warning'} data-testid="multi-jar-change">
+              <UndoDotIcon />
+              <AlertDescription className="flex min-w-0 flex-col gap-1">
+                {apricotChange.sweep ? (
+                  <span data-testid="multi-jar-change-none">{t('send.multi_jar.change_none_sweep')}</span>
+                ) : apricotChange.error ? (
+                  <span>{t('send.multi_jar.change_address_error', { jar: apricotChange.jarName })}</span>
+                ) : (
+                  <>
+                    <span className="font-semibold">
+                      {t(coinjoin ? 'send.multi_jar.change_to_jar_coinjoin' : 'send.multi_jar.change_to_jar', {
+                        jar: apricotChange.jarName,
+                      })}
+                    </span>
+                    {apricotChange.address !== undefined ? (
+                      <div data-testid="multi-jar-change-address" className="min-w-0">
+                        <Address
+                          value={apricotChange.address}
+                          copyable={true}
+                          chunked={false}
+                          className="font-mono text-xs break-all sm:text-sm"
+                        />
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground">{t('send.multi_jar.change_address_loading')}</span>
+                    )}
+                  </>
+                )}
+              </AlertDescription>
+            </Alert>
           )}
         </>
       )}

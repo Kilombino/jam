@@ -443,3 +443,90 @@ describe('PaymentConfirmDialog', () => {
     expect(screen.queryByTestId('confirm-destination-in-source-jar')).not.toBeInTheDocument()
   })
 })
+
+describe('JoinBlaket xbt19: change of coins of several jars to Apricot', () => {
+  const ids = ['cccc', 'dddd'].map((it) => (it.repeat(16) + ':0') as Utxo['utxo'])
+  const apricot = 'bcrt1qapricotchange0000000000000000000000000'
+  const apricotJar: Jar = { ...sourceJar, name: 'Apricot' }
+  const jar2: Jar = {
+    ...destinationJar,
+    jarIndex: 2,
+    name: 'Cherry',
+    utxos: [makeUtxo({ utxo: ids[0], address: 'bcrt1qcherry', value: 200_000, confirmations: 6 })],
+  }
+  const jar3: Jar = {
+    ...destinationJar,
+    jarIndex: 3,
+    name: 'Date',
+    utxos: [makeUtxo({ utxo: ids[1], address: 'bcrt1qdate', value: 300_000, confirmations: 6 })],
+  }
+  const values = (extra: Partial<SendFormValues> = {}): SendFormValues => ({
+    ...baseValues,
+    source: { fromJar: 2 },
+    allowMultiJar: true,
+    multiJarIndexes: [3],
+    multiJarUtxos: ids,
+    multiJarChangeJar: 2,
+    multiJarChangeAddress: apricot,
+    ...extra,
+  })
+  const renderDialog = (v: SendFormValues, multiJarChange: { amount?: number; mismatch?: boolean }) =>
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={v}
+        meta={{
+          feeConfigValues,
+          sourceJar: jar2,
+          jars: [apricotJar, destinationJar, jar2, jar3],
+          multiJarChange: { jar: apricotJar, ...multiJarChange },
+        }}
+      />,
+    )
+
+  it('shows the full Apricot address and the change amount the engine previewed', () => {
+    renderDialog(values(), { amount: 387_000 })
+    expect(screen.getByTestId('confirm-change')).toHaveTextContent('Apricot')
+    expect(screen.getByTestId('confirm-change-address')).toHaveTextContent(`address:${apricot}`)
+    expect(screen.getByTestId('confirm-change-amount')).toHaveTextContent('balance:387000')
+    expect(screen.getByTestId('confirm-change')).toHaveTextContent(
+      'send.confirm_send_modal.text_change_apricot:{"jar":"Apricot"}',
+    )
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeEnabled()
+  })
+
+  it('says there is no change for a sweep', () => {
+    renderDialog(values({ amount: { isSweep: true, amount: undefined, sweepAmount: 500_000, sweepUtxos: ids } }), {})
+    expect(screen.getByTestId('confirm-change-none')).toHaveTextContent(
+      'send.confirm_send_modal.text_change_none_sweep',
+    )
+    expect(screen.queryByTestId('confirm-change-address')).not.toBeInTheDocument()
+  })
+
+  it('a CoinJoin shows the address with its own explanation', () => {
+    renderDialog(values({ isCoinJoin: true, numCollaborators: 2 }), {})
+    expect(screen.getByTestId('confirm-change-address')).toHaveTextContent(apricot)
+    expect(screen.getByTestId('confirm-change')).toHaveTextContent('text_change_apricot_coinjoin')
+  })
+
+  it('blocks the confirmation if the engine would pay another change address', () => {
+    renderDialog(values(), { amount: 387_000, mismatch: true })
+    expect(screen.getByTestId('confirm-change-mismatch')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'modal.confirm_button_accept' })).toBeDisabled()
+  })
+
+  it('has no change line for a single-jar send', () => {
+    render(
+      <PaymentConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onConfirm={vi.fn()}
+        values={baseValues}
+        meta={{ feeConfigValues, sourceJar }}
+      />,
+    )
+    expect(screen.queryByTestId('confirm-change')).not.toBeInTheDocument()
+  })
+})

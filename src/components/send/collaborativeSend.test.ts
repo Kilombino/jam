@@ -401,3 +401,55 @@ describe('JoinBlaket: CoinJoin with coins of several jars', () => {
     )
   })
 })
+
+describe('JoinBlaket xbt19: change of coins of several jars to the Apricot address shown', () => {
+  const ids = ['cc'.repeat(32) + ':1', 'dd'.repeat(32) + ':0']
+  const apricot = 'bcrt1qapricotchange0000000000000000000000000'
+  const values = (extra: Partial<SendFormValues> = {}): SendFormValues => ({
+    ...baseValues(),
+    isCoinJoin: false,
+    numCollaborators: undefined,
+    source: { fromJar: 3 },
+    allowMultiJar: true,
+    multiJarIndexes: [2],
+    multiJarUtxos: ids,
+    multiJarChangeJar: 2,
+    multiJarChangeAddress: apricot,
+    ...extra,
+  })
+
+  it('a direct send passes exactly the shown address as change_address (mixdepth stays the lowest jar)', () => {
+    expect(buildNonCollaborativeSendRequest(values())).toEqual({
+      amount_sats: 100_000,
+      destination: validAddress,
+      mixdepth: 2,
+      txfee: undefined,
+      input_utxos: ids,
+      multi_jar: true,
+      change_address: apricot,
+    })
+  })
+
+  it('a CoinJoin passes it too', () => {
+    expect(buildCollaborativeSendRequest(values({ isCoinJoin: true, numCollaborators: 3 }))).toMatchObject({
+      mixdepth: 2,
+      input_utxos: ids,
+      multi_jar: true,
+      change_address: apricot,
+    })
+  })
+
+  it('a sweep of the picked coins has no amount and spends exactly them', () => {
+    const request = buildNonCollaborativeSendRequest(
+      values({ amount: { isSweep: true, amount: undefined, sweepAmount: 240_000, sweepUtxos: ids } }),
+    )
+    expect(request).toMatchObject({ amount_sats: 0, input_utxos: ids, multi_jar: true })
+  })
+
+  it('without an address (one jar picked, or an older engine) no change_address is sent', () => {
+    expect(buildNonCollaborativeSendRequest(values({ multiJarChangeAddress: undefined }))).not.toHaveProperty(
+      'change_address',
+    )
+    expect(buildNonCollaborativeSendRequest(values({ allowMultiJar: false }))).not.toHaveProperty('change_address')
+  })
+})

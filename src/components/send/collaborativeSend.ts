@@ -39,8 +39,17 @@ export const multiJarInputUtxos = (data: {
     ? data.multiJarUtxos
     : undefined
 
-/** The direct-send body, with JoinBlaket's `multi_jar` (inputs from several jars, engine ≥ 0.45.0-xbt4). */
-export type DirectSendRequestXbt = DirectSendRequest & { multi_jar?: boolean }
+/**
+ * The direct-send body, with JoinBlaket's `multi_jar` (inputs from several jars,
+ * engine ≥ 0.45.0-xbt4) and `change_address` (change to jar 0, engine ≥ 0.45.0-xbt6).
+ */
+export type DirectSendRequestXbt = DirectSendRequest & { multi_jar?: boolean; change_address?: string }
+
+/** JoinBlaket: the jar 0 change address of a multi-jar send, when it has one. */
+const multiJarChangeAddress = (data: SendFormValues): { change_address?: string } =>
+  data.multiJarChangeAddress !== undefined && data.multiJarChangeAddress !== ''
+    ? { change_address: data.multiJarChangeAddress }
+    : {}
 
 export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSendRequestXbt => {
   if (data.amount === undefined) {
@@ -65,7 +74,7 @@ export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSe
     if (data.multiJarChangeJar === undefined) {
       throw new Error('Cannot trigger non-collaborative transaction: Missing change jar for coins of several jars.')
     }
-    // Every coin of the chosen jars is spent; a sweep pins the very same set.
+    // The chosen coins of the chosen jars are spent; a sweep pins the very same set.
     return {
       amount_sats: data.amount.isSweep === true ? 0 : data.amount.amount,
       destination: normalizeBitcoinAddress(data.destination.address),
@@ -73,6 +82,7 @@ export const buildNonCollaborativeSendRequest = (data: SendFormValues): DirectSe
       txfee,
       input_utxos: data.amount.isSweep === true ? data.amount.sweepUtxos : multiJarUtxos,
       multi_jar: true,
+      ...multiJarChangeAddress(data),
     }
   }
 
@@ -100,8 +110,8 @@ export const md0MergeInputUtxos = (data: SendFormValues): string[] | undefined =
     ? data.md0MergeUtxos
     : undefined
 
-/** The CoinJoin body, with JoinBlaket's `multi_jar` (inputs from several jars, engine ≥ 0.45.0-xbt5). */
-export type DoCoinjoinRequestXbt = DoCoinjoinRequest & { multi_jar?: boolean }
+/** The CoinJoin body, with JoinBlaket's `multi_jar` (engine ≥ 0.45.0-xbt5) and `change_address` (≥ 0.45.0-xbt6). */
+export type DoCoinjoinRequestXbt = DoCoinjoinRequest & { multi_jar?: boolean; change_address?: string }
 
 export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinRequestXbt => {
   const sourceJarIndex = ensureInteger(data.source?.fromJar, 'Invalid source jar.')
@@ -138,7 +148,8 @@ export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinR
     if (data.multiJarChangeJar === undefined) {
       throw new Error('Missing change jar for coins of several jars.')
     }
-    // JoinBlaket: exactly the chosen coins of several jars; change to the lowest of those jars.
+    // JoinBlaket: exactly the chosen coins of several jars; change to jar 0 at the
+    // address shown (engine ≥ 0.45.0-xbt6), else to the lowest of those jars.
     return {
       mixdepth: data.multiJarChangeJar,
       amount_sats: amountSats,
@@ -147,6 +158,7 @@ export const buildCollaborativeSendRequest = (data: SendFormValues): DoCoinjoinR
       txfee,
       input_utxos: data.amount.isSweep ? data.amount.sweepUtxos : multiJarUtxos,
       multi_jar: true,
+      ...multiJarChangeAddress(data),
     }
   }
 

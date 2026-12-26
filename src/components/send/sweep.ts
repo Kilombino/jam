@@ -70,3 +70,45 @@ export const unspendableSweepUtxos = (
     return utxo === undefined || !spendable(utxo)
   })
 }
+
+/** Why a coin of a chosen jar cannot be part of a multi-jar send (`undefined` = it can). */
+export type MultiJarCoinBlock = 'frozen' | 'bond' | 'unconfirmed'
+
+export const multiJarCoinBlock = (utxo: Utxo, options: SweepOptions = {}): MultiJarCoinBlock | undefined => {
+  if (fb.utxo.isFidelityBond(utxo)) return 'bond'
+  if (utxo.frozen) return 'frozen'
+  if (utxo.confirmations < Math.max(1, options.minConfirmations ?? 1)) return 'unconfirmed'
+  return undefined
+}
+
+/**
+ * JoinBlaket: coin control across the chosen jars of a multi-jar send. Every
+ * eligible coin of `jars` (unfrozen, confirmed enough, never a fidelity bond) is
+ * spent unless the user left it out in "Select UTXOs" (`excludedIds`). Nothing is
+ * frozen or unfrozen for this: the exact coins go to the engine as `input_utxos`.
+ * Coins of a jar ticked later come in whole; a jar unticked takes its coins away.
+ */
+export const multiJarSelection = (
+  jars: Jar[],
+  options: SweepOptions = {},
+  excludedIds: string[] | undefined = undefined,
+): SweepSelection => {
+  const all = sweepSelection(jars, { ...options, multiJar: true })
+  if (excludedIds === undefined || excludedIds.length === 0) return all
+  const excluded = new Set(excludedIds)
+  const ordered = jars.toSorted((a, b) => a.jarIndex - b.jarIndex)
+  const spent = ordered.flatMap((jar) =>
+    jar.utxos.filter((utxo) => multiJarCoinBlock(utxo, options) === undefined && !excluded.has(utxo.utxo)),
+  )
+  const spentIds = new Set(spent.map((utxo) => utxo.utxo))
+  return {
+    ids: spent.map((utxo) => utxo.utxo),
+    amount: spent.reduce((sum, utxo) => sum + (utxo.value ?? 0), 0),
+    frozenCount: all.frozenCount,
+    frozenAmount: all.frozenAmount,
+    jarIndexes: ordered.filter((jar) => jar.utxos.some((utxo) => spentIds.has(utxo.utxo))).map((jar) => jar.jarIndex),
+  }
+}
+
+/** JoinBlaket: the jar that gets the change of a send with coins of several jars (Apricot). */
+export const MULTI_JAR_CHANGE_JAR: JarIndex = 0

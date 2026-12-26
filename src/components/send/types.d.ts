@@ -63,6 +63,21 @@ export interface SendFormValues {
    * of the chosen jars (`txid:vout`), all spent together (`input_utxos`).
    */
   multiJarUtxos?: string[]
-  /** JoinBlaket: the jar that gets the change: the lowest jar of the inputs. */
+  /**
+   * JoinBlaket: `mixdepth` of the multi-jar request: the lowest jar of the
+   * inputs. It gets the change unless `multiJarChangeAddress` is set, and a
+   * CoinJoin to an internal address goes to the jar after it.
+   */
   multiJarChangeJar?: JarIndex
+  /**
+   * JoinBlaket: coins of the chosen jars left out in "Select UTXOs" (`txid:vout`).
+   * Nothing is frozen for it; the rest is spent (`multiJarUtxos`).
+   */
+  multiJarExcludedUtxos?: string[]
+  /**
+   * JoinBlaket: with coins of two or more jars (engine with
+   * `xbt_multi_jar_change_address`), the full jar 0 (Apricot) address the change
+   * goes to, as given by the engine and shown to the user; sent as `change_address`.
+   */
+  multiJarChangeAddress?: string
 }

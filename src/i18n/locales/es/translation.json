@@ -580,7 +580,12 @@
       "text_coins_changed_many": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
       "text_coins_changed_other": "{{count}} de estas monedas se han congelado o gastado mientras tanto, así que este pago no se puede enviar tal como se muestra. Cierra este diálogo: el importe ya sigue a las monedas que puedes gastar.",
       "text_multi_jar": "Juntando monedas de varios botes ({{jars}}): quedan vinculadas públicamente como de un mismo dueño.",
-      "text_multi_jar_coinjoin": "CoinJoin con monedas de varios botes ({{jars}}): tus entradas quedan enlazadas a la vista de todos como del mismo dueño; la salida del CoinJoin conserva su privacidad."
+      "text_multi_jar_coinjoin": "CoinJoin con monedas de varios botes ({{jars}}): tus entradas quedan enlazadas a la vista de todos como del mismo dueño; la salida del CoinJoin conserva su privacidad.",
+      "label_change": "Cambio",
+      "text_change_apricot": "Se gastan monedas de varios botes, así que el cambio va a {{jar}}, exactamente a esta dirección. El importe es la estimación del motor; la comisión final puede dejarlo un poco más bajo.",
+      "text_change_apricot_coinjoin": "Se gastan monedas de varios botes, así que lo que sobre tras el importe y las comisiones va a {{jar}}, exactamente a esta dirección.",
+      "text_change_none_sweep": "Ninguno: las monedas elegidas se envían enteras, menos las comisiones.",
+      "text_change_mismatch": "La transacción pagaría el cambio a otra dirección: no se envía."
     },
     "confirm_abort_modal": {
       "title": "Abortar pago",
@@ -657,11 +662,32 @@
     "toast_coin_selection_applied_all_other": "Selección aplicada: las {{count}} monedas de este bote se pueden gastar; no hay ninguna congelada.",
     "multi_jar": {
       "label": "Juntar monedas de varios botes",
-      "warning": "Una transacción con monedas de varios botes muestra públicamente que todas son del mismo dueño. Eso deshace la separación que te dan los botes, y los CoinJoins de después no la recuperan. Úsalo solo para consolidar a propósito. Se gastan juntas todas las monedas descongeladas y confirmadas de los botes elegidos; los bonos de fidelidad nunca se incluyen.",
-      "warning_coinjoin": "Tus monedas de varios botes se gastan juntas como entradas tuyas en este CoinJoin, así que cualquiera puede ver que son del mismo dueño y se pierde la separación entre esos botes. La salida del CoinJoin (la de importe igual) sigue teniendo la privacidad del CoinJoin. Se gastan todas las monedas no congeladas con confirmaciones suficientes de los botes elegidos; nunca se incluyen bonos de fidelidad.",
+      "warning": "Una transacción con monedas de varios botes muestra públicamente que todas son del mismo dueño. Eso deshace la separación que te dan los botes, y los CoinJoins de después no la recuperan. Úsalo solo para consolidar a propósito. Por defecto se gastan juntas todas las monedas descongeladas y confirmadas de los botes elegidos; con «Select UTXOs» puedes elegir solo algunas. Los bonos de fidelidad nunca se incluyen.",
+      "warning_coinjoin": "Tus monedas de varios botes se gastan juntas como entradas tuyas en este CoinJoin, así que cualquiera puede ver que son del mismo dueño y se pierde la separación entre esos botes. La salida del CoinJoin (la de importe igual) sigue teniendo la privacidad del CoinJoin. Por defecto se gastan todas las monedas no congeladas con confirmaciones suficientes de los botes elegidos; con «Select UTXOs» puedes elegir solo algunas. Nunca se incluyen bonos de fidelidad.",
       "label_jars": "Gastar también de:",
       "summary": "Se gastan juntas {{coins}} monedas ({{total}} sats). Si hay cambio, vuelve a {{jar}}.",
-      "summary_coinjoin": "{{coins}} monedas ({{total}} sats) se gastan juntas en el CoinJoin. El cambio, si lo hay, vuelve a {{jar}}."
+      "summary_coinjoin": "{{coins}} monedas ({{total}} sats) se gastan juntas en el CoinJoin. El cambio, si lo hay, vuelve a {{jar}}.",
+      "summary_jars": "Se gastan juntas {{coins}} monedas ({{total}} sats) de {{jars}}.",
+      "summary_jars_coinjoin": "{{coins}} monedas ({{total}} sats) de {{jars}} se gastan juntas en el CoinJoin.",
+      "summary_excluded_one": "({{count}} moneda fuera)",
+      "summary_excluded_many": "({{count}} monedas fuera)",
+      "summary_excluded_other": "({{count}} monedas fuera)",
+      "button_select_coins": "Select UTXOs",
+      "change_to_jar": "Monedas de varios botes: el cambio, si lo hay, va a {{jar}}, a esta dirección:",
+      "change_to_jar_coinjoin": "Monedas de varios botes: tu cambio de este CoinJoin va a {{jar}}, a esta dirección:",
+      "change_none_sweep": "Sin cambio: las monedas elegidas se envían enteras, menos las comisiones.",
+      "change_address_loading": "Obteniendo la dirección de cambio…",
+      "change_address_error": "No se ha podido cargar la dirección de cambio de {{jar}}, así que este envío queda bloqueado. Prueba de nuevo en un momento.",
+      "coins_dialog_title": "Select UTXOs de los botes elegidos",
+      "coins_dialog_subtitle": "Elige las monedas que junta este envío, por ejemplo solo las que más necesitas consolidar. No se congela nada: las monedas que dejes fuera se quedan donde están. Las monedas congeladas, los bonos de fidelidad y las monedas sin confirmaciones suficientes no se pueden elegir.",
+      "coins_dialog_jar_summary": "{{picked}} de {{eligible}} monedas · {{total}} sats",
+      "coins_dialog_all": "Todas",
+      "coins_dialog_none": "Ninguna",
+      "coins_dialog_confirmations": "{{confs}} conf.",
+      "coins_dialog_total": "Elegidas: {{coins}} monedas, {{total}} sats",
+      "coin_block_frozen": "congelada",
+      "coin_block_bond": "bono de fidelidad",
+      "coin_block_unconfirmed": "sin confirmaciones suficientes"
     }
   },
   "receive": {

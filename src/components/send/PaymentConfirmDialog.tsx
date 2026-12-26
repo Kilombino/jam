@@ -54,6 +54,17 @@ type PaymentConfirmDialogProps = WithRequiredProperty<
     destinationInSourceJar?: boolean
     // JoinBlaket: every jar of the wallet, to show the coins of a multi-jar send
     jars?: Jar[]
+    /**
+     * JoinBlaket: a send with coins of several jars whose change goes to jar 0 at
+     * `values.multiJarChangeAddress`. `amount` = the engine's preview (direct
+     * send); `mismatch` = the preview would pay another address (never confirm).
+     */
+    multiJarChange?: {
+      jar: Jar
+      amount?: number
+      loading?: boolean
+      mismatch?: boolean
+    }
   }
   debug?: boolean
 }
@@ -107,6 +118,8 @@ export default function PaymentConfirmDialog({
     return (meta.jars ?? []).filter((jar) => used.has(jar.jarIndex)).map((jar) => jar.name)
   }, [multiJarIds, sweepUtxos, meta.jars])
   const unspendableCount = sweepUtxos.filter((it) => it.unspendable).length
+  const changeAddress = multiJarIds !== undefined ? values.multiJarChangeAddress : undefined
+  const changeMismatch = meta.multiJarChange?.mismatch === true
 
   const miningFeeText = useMiningFeeText({
     feeConfigValues: {
@@ -269,6 +282,48 @@ export default function PaymentConfirmDialog({
             </>
           )}
 
+          {meta.multiJarChange !== undefined && changeAddress !== undefined && (
+            <>
+              <div className="col-span-1 font-semibold md:text-right">{t('send.confirm_send_modal.label_change')}</div>
+              <div className="col-span-4 flex min-w-0 flex-col gap-1" data-testid="confirm-change">
+                {values.amount?.isSweep === true ? (
+                  <span data-testid="confirm-change-none">{t('send.confirm_send_modal.text_change_none_sweep')}</span>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={jarBadgeVariant(meta.multiJarChange.jar.jarIndex)}>
+                        {meta.multiJarChange.jar.name} <span>#{meta.multiJarChange.jar.jarIndex}</span>
+                      </Badge>
+                      {meta.multiJarChange.amount !== undefined ? (
+                        <span className="flex items-center gap-1" data-testid="confirm-change-amount">
+                          &asymp; <Balance valueString={String(meta.multiJarChange.amount)} showBalance={true} />
+                        </span>
+                      ) : meta.multiJarChange.loading === true ? (
+                        <Spinner className="size-4" />
+                      ) : null}
+                    </div>
+                    <div data-testid="confirm-change-address" className="min-w-0">
+                      <Address value={changeAddress} copyable={true} chunked={false} className="text-xs sm:text-sm" />
+                    </div>
+                    <span className="text-muted-foreground text-xs">
+                      {t(
+                        values.isCoinJoin === true
+                          ? 'send.confirm_send_modal.text_change_apricot_coinjoin'
+                          : 'send.confirm_send_modal.text_change_apricot',
+                        { jar: meta.multiJarChange.jar.name },
+                      )}
+                    </span>
+                    {changeMismatch && (
+                      <Badge variant="destructive" data-testid="confirm-change-mismatch">
+                        {t('send.confirm_send_modal.text_change_mismatch')}
+                      </Badge>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
           {values.numCollaborators !== undefined && (
             <>
               <div className="col-span-1 font-semibold md:text-right">
@@ -338,7 +393,7 @@ export default function PaymentConfirmDialog({
             className="min-h-12 flex-1 text-base"
             size="xxl"
             onClick={() => void confirm()}
-            disabled={isConfirming || unspendableCount > 0}
+            disabled={isConfirming || unspendableCount > 0 || changeMismatch}
           >
             {isConfirming ? (
               <>

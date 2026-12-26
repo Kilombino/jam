@@ -175,6 +175,8 @@ export const createSendFormSchema = (
         multiJarIndexes: yup.array().of(yup.number().required()).optional(),
         multiJarUtxos: yup.array().of(yup.string().required()).optional(),
         multiJarChangeJar: yup.number().optional(),
+        multiJarExcludedUtxos: yup.array().of(yup.string().required()).optional(),
+        multiJarChangeAddress: yup.string().optional(),
         numCollaborators: yup.number().when('isCoinJoin', {
           is: (val: boolean) => val === true,
           then: (schema) =>

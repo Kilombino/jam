@@ -266,7 +266,12 @@
       "text_coins_changed_many": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
       "text_coins_changed_other": "{{count}} di queste monete sono state congelate o spese nel frattempo, quindi questo pagamento non può essere inviato così. Chiudi questa finestra: l'importo ora segue le monete che puoi spendere.",
       "text_multi_jar": "Combinazione di monete di più barattoli ({{jars}}): diventano collegate pubblicamente come di un unico proprietario.",
-      "text_multi_jar_coinjoin": "CoinJoin con monete di più barattoli ({{jars}}): i tuoi input diventano collegati pubblicamente come di un unico proprietario; l'output del CoinJoin mantiene la sua privacy."
+      "text_multi_jar_coinjoin": "CoinJoin con monete di più barattoli ({{jars}}): i tuoi input diventano collegati pubblicamente come di un unico proprietario; l'output del CoinJoin mantiene la sua privacy.",
+      "label_change": "Resto",
+      "text_change_apricot": "Si spendono monete di più barattoli, quindi il resto va a {{jar}}, esattamente a questo indirizzo. L'importo è la stima del backend; la commissione finale può ridurlo un po'.",
+      "text_change_apricot_coinjoin": "Si spendono monete di più barattoli, quindi ciò che resta dopo l'importo e le commissioni va a {{jar}}, esattamente a questo indirizzo.",
+      "text_change_none_sweep": "Nessuno: le monete scelte vengono inviate intere, meno le commissioni.",
+      "text_change_mismatch": "La transazione pagherebbe il resto a un altro indirizzo: non viene inviata."
     },
     "confirm_abort_modal": {
       "title": "Interrompi pagamento",
@@ -337,11 +342,32 @@
     "toast_coin_selection_applied_all_other": "Selezione applicata: tutte le {{count}} monete di questo barattolo si possono spendere; nessuna è congelata.",
     "multi_jar": {
       "label": "Combina monete di più barattoli",
-      "warning": "Una transazione con monete di più barattoli mostra pubblicamente che appartengono tutte allo stesso proprietario. Questo annulla la separazione data dai barattoli, e i CoinJoin successivi non la ripristinano. Usalo solo per consolidare di proposito. Tutte le monete non congelate e confermate dei barattoli scelti vengono spese insieme; i fidelity bond non vengono mai inclusi.",
-      "warning_coinjoin": "Le tue monete di più barattoli vengono spese insieme come tuoi input in questo CoinJoin, quindi chiunque può vedere che appartengono allo stesso proprietario e la separazione tra quei barattoli si perde. L'output del CoinJoin (importo uguale) mantiene la privacy del CoinJoin. Vengono spese tutte le monete non congelate dei barattoli scelti con abbastanza conferme; i fidelity bond non vengono mai inclusi.",
+      "warning": "Una transazione con monete di più barattoli mostra pubblicamente che appartengono tutte allo stesso proprietario. Questo annulla la separazione che ti danno i barattoli, e i CoinJoin successivi non la recuperano. Usalo solo per consolidare di proposito. Per impostazione predefinita vengono spese insieme tutte le monete non congelate e confermate dei barattoli scelti; con «Select UTXOs» puoi sceglierne solo alcune. I fidelity bond non sono mai inclusi.",
+      "warning_coinjoin": "Le tue monete di più barattoli vengono spese insieme come tuoi input in questo CoinJoin, quindi chiunque può vedere che appartengono allo stesso proprietario e la separazione tra quei barattoli va persa. L'output del CoinJoin di importo uguale mantiene la privacy del CoinJoin. Per impostazione predefinita vengono spese tutte le monete non congelate dei barattoli scelti con conferme sufficienti; con «Select UTXOs» puoi sceglierne solo alcune. I fidelity bond non sono mai inclusi.",
       "label_jars": "Spendi anche da:",
       "summary": "{{coins}} monete ({{total}} sats) vengono spese insieme. L'eventuale resto torna a {{jar}}.",
-      "summary_coinjoin": "{{coins}} monete ({{total}} sats) vengono spese insieme nel CoinJoin. L'eventuale resto torna a {{jar}}."
+      "summary_coinjoin": "{{coins}} monete ({{total}} sats) vengono spese insieme nel CoinJoin. L'eventuale resto torna a {{jar}}.",
+      "summary_jars": "{{coins}} monete ({{total}} sats) di {{jars}} vengono spese insieme.",
+      "summary_jars_coinjoin": "{{coins}} monete ({{total}} sats) di {{jars}} vengono spese insieme nel CoinJoin.",
+      "summary_excluded_one": "({{count}} moneta esclusa)",
+      "summary_excluded_many": "({{count}} monete escluse)",
+      "summary_excluded_other": "({{count}} monete escluse)",
+      "button_select_coins": "Select UTXOs",
+      "change_to_jar": "Monete di più barattoli: l'eventuale resto va a {{jar}}, a questo indirizzo:",
+      "change_to_jar_coinjoin": "Monete di più barattoli: il tuo resto di questo CoinJoin va a {{jar}}, a questo indirizzo:",
+      "change_none_sweep": "Nessun resto: le monete scelte vengono inviate intere, meno le commissioni.",
+      "change_address_loading": "Recupero dell'indirizzo di resto…",
+      "change_address_error": "Non è stato possibile caricare l'indirizzo di resto di {{jar}}, quindi questo invio è bloccato. Riprova tra un momento.",
+      "coins_dialog_title": "Select UTXOs dai barattoli scelti",
+      "coins_dialog_subtitle": "Scegli le monete che questo invio unisce, per esempio solo quelle che vuoi consolidare di più. Non viene congelato nulla: le monete escluse restano dove sono. Monete congelate, fidelity bond e monete senza conferme sufficienti non si possono scegliere.",
+      "coins_dialog_jar_summary": "{{picked}} di {{eligible}} monete · {{total}} sats",
+      "coins_dialog_all": "Tutte",
+      "coins_dialog_none": "Nessuna",
+      "coins_dialog_confirmations": "{{confs}} conf.",
+      "coins_dialog_total": "Scelte: {{coins}} monete, {{total}} sats",
+      "coin_block_frozen": "congelata",
+      "coin_block_bond": "fidelity bond",
+      "coin_block_unconfirmed": "conferme insufficienti"
     }
   },
   "receive": {

@@ -302,7 +302,12 @@
       "text_coin_not_spendable": "已冻结：不能花费",
       "text_coins_changed_other": "其中 {{count}} 枚币在此期间被冻结或花掉了，所以这笔付款不能按显示的内容发送。请关闭此对话框：金额现在跟随你可以花费的币。",
       "text_multi_jar": "正在合并多个罐子的币（{{jars}}）：它们会被公开关联为同一个所有者。",
-      "text_multi_jar_coinjoin": "使用多个罐子的币进行 CoinJoin（{{jars}}）：你的输入会被公开关联为同一个所有者；CoinJoin 输出保留其隐私。"
+      "text_multi_jar_coinjoin": "使用多个罐子的币进行 CoinJoin（{{jars}}）：你的输入会被公开关联为同一个所有者；CoinJoin 输出保留其隐私。",
+      "label_change": "找零",
+      "text_change_apricot": "此次花费了多个罐子的硬币，因此找零将准确转入 {{jar}} 的这个地址。金额为后端的估算；最终手续费可能使其略少。",
+      "text_change_apricot_coinjoin": "此次花费了多个罐子的硬币，因此扣除金额和手续费后剩余的部分将准确转入 {{jar}} 的这个地址。",
+      "text_change_none_sweep": "无：所选硬币将全部发送，扣除手续费。",
+      "text_change_mismatch": "该交易会把找零付到另一个地址：不予发送。"
     },
     "confirm_abort_modal": {
       "title": "终止付款",
@@ -364,11 +369,30 @@
     "toast_coin_selection_applied_all_other": "已应用币选择：这个罐子里的全部 {{count}} 枚币都可以花费，没有冻结的币。",
     "multi_jar": {
       "label": "合并多个罐子里的币",
-      "warning": "一笔包含多个罐子里的币的交易会公开显示它们都属于同一个所有者。这会抵消罐子带来的分隔，之后的 CoinJoin 也无法挽回。只在有意整合时使用。所选罐子里所有未冻结、已确认的币会一起花费；忠诚保证金永远不会包含在内。",
-      "warning_coinjoin": "你多个罐子里的币会作为你的输入在这次 CoinJoin 中一起花费，因此任何人都能看出它们属于同一个所有者，这些罐子之间的分隔会丢失。等额的 CoinJoin 输出仍然享有 CoinJoin 的隐私。所选罐子里所有未冻结且确认数足够的币都会被花费；忠诚保证金永远不会包含在内。",
+      "warning": "一笔包含多个罐子硬币的交易会公开显示它们都属于同一个所有者。这会抵消罐子带来的隔离，之后的 CoinJoin 也无法恢复。仅在有意合并时使用。默认会一起花费所选罐子中所有未冻结且已确认的硬币；通过「Select UTXOs」可以只选其中一部分。忠诚度保证金永远不会包含在内。",
+      "warning_coinjoin": "你来自多个罐子的硬币会作为你在此 CoinJoin 中的输入一起花费，任何人都能看出它们属于同一个所有者，这些罐子之间的隔离也就失去了。等额的 CoinJoin 输出仍保有 CoinJoin 的隐私。默认会花费所选罐子中所有未冻结且确认数足够的硬币；通过「Select UTXOs」可以只选其中一部分。忠诚度保证金永远不会包含在内。",
       "label_jars": "同时从这些罐子花费：",
       "summary": "{{coins}} 枚币（{{total}} sats）会一起花费。如有找零，回到 {{jar}}。",
-      "summary_coinjoin": "{{coins}} 枚币（{{total}} sats）会在 CoinJoin 中一起花费。如有找零，回到 {{jar}}。"
+      "summary_coinjoin": "{{coins}} 枚币（{{total}} sats）会在 CoinJoin 中一起花费。如有找零，回到 {{jar}}。",
+      "summary_jars": "来自 {{jars}} 的 {{coins}} 枚硬币（{{total}} sats）将一起花费。",
+      "summary_jars_coinjoin": "来自 {{jars}} 的 {{coins}} 枚硬币（{{total}} sats）将在 CoinJoin 中一起花费。",
+      "summary_excluded_other": "（{{count}} 枚硬币未选）",
+      "button_select_coins": "Select UTXOs",
+      "change_to_jar": "来自多个罐子的硬币：如有找零，将转入 {{jar}}，地址如下：",
+      "change_to_jar_coinjoin": "来自多个罐子的硬币：你在此 CoinJoin 中的找零将转入 {{jar}}，地址如下：",
+      "change_none_sweep": "无找零：所选硬币将全部发送，扣除手续费。",
+      "change_address_loading": "正在获取找零地址…",
+      "change_address_error": "无法加载 {{jar}} 的找零地址，因此此次发送被阻止。请稍后再试。",
+      "coins_dialog_title": "从所选罐子中 Select UTXOs",
+      "coins_dialog_subtitle": "选择此次发送要合并的硬币，例如只选你最想合并的那些。不会冻结任何硬币：未选的硬币保持原样。已冻结的硬币、忠诚度保证金和确认数不足的硬币无法选择。",
+      "coins_dialog_jar_summary": "{{eligible}} 枚中已选 {{picked}} 枚 · {{total}} sats",
+      "coins_dialog_all": "全部",
+      "coins_dialog_none": "不选",
+      "coins_dialog_confirmations": "{{confs}} 次确认",
+      "coins_dialog_total": "已选：{{coins}} 枚硬币，{{total}} sats",
+      "coin_block_frozen": "已冻结",
+      "coin_block_bond": "忠诚度保证金",
+      "coin_block_unconfirmed": "确认数不足"
     }
   },
   "receive": {

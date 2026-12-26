@@ -574,7 +574,12 @@
       "text_coins_changed_one": "{{count}} of these coins was frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend.",
       "text_coins_changed_other": "{{count}} of these coins were frozen or spent in the meantime, so this payment can't be sent as shown. Close this dialog: the amount now follows the coins you can spend.",
       "text_multi_jar": "Combining coins of several jars ({{jars}}): they become publicly linked as one owner's.",
-      "text_multi_jar_coinjoin": "CoinJoin with coins of several jars ({{jars}}): your inputs become publicly linked as one owner's; the CoinJoin output keeps its privacy."
+      "text_multi_jar_coinjoin": "CoinJoin with coins of several jars ({{jars}}): your inputs become publicly linked as one owner's; the CoinJoin output keeps its privacy.",
+      "label_change": "Change",
+      "text_change_apricot": "Coins of several jars are spent, so the change goes to {{jar}}, to exactly this address. The amount is the backend's estimate; the final fee can make it slightly smaller.",
+      "text_change_apricot_coinjoin": "Coins of several jars are spent, so what is left after the amount and the fees goes to {{jar}}, to exactly this address.",
+      "text_change_none_sweep": "None: the chosen coins are sent whole, minus the fees.",
+      "text_change_mismatch": "The transaction would pay the change to another address: it is not sent."
     },
     "confirm_abort_modal": {
       "title": "Abort payment",
@@ -645,11 +650,31 @@
     "toast_coin_selection_applied_all_other": "Coin selection applied: all {{count}} coins of this jar can be spent; none is frozen.",
     "multi_jar": {
       "label": "Combine coins from several jars",
-      "warning": "A transaction with coins from several jars shows publicly that they all belong to the same owner. That undoes the separation the jars give you, and later CoinJoins can't take it back. Use it only to consolidate on purpose. All the unfrozen, confirmed coins of the chosen jars are spent together; fidelity bonds are never included.",
-      "warning_coinjoin": "Your coins from several jars are spent together as your inputs in this CoinJoin, so anyone can see they belong to the same owner and the separation between those jars is lost. The equal-amount CoinJoin output still gets the CoinJoin's privacy. All the unfrozen coins of the chosen jars with enough confirmations are spent; fidelity bonds are never included.",
+      "warning": "A transaction with coins from several jars shows publicly that they all belong to the same owner. That undoes the separation the jars give you, and later CoinJoins can't take it back. Use it only to consolidate on purpose. By default all the unfrozen, confirmed coins of the chosen jars are spent together; with \"Select UTXOs\" you can pick only some of them. Fidelity bonds are never included.",
+      "warning_coinjoin": "Your coins from several jars are spent together as your inputs in this CoinJoin, so anyone can see they belong to the same owner and the separation between those jars is lost. The equal-amount CoinJoin output still gets the CoinJoin's privacy. By default all the unfrozen coins of the chosen jars with enough confirmations are spent; with \"Select UTXOs\" you can pick only some of them. Fidelity bonds are never included.",
       "label_jars": "Also spend from:",
       "summary": "{{coins}} coins ({{total}} sats) are spent together. Any change goes back to {{jar}}.",
-      "summary_coinjoin": "{{coins}} coins ({{total}} sats) are spent together in the CoinJoin. Any change goes back to {{jar}}."
+      "summary_coinjoin": "{{coins}} coins ({{total}} sats) are spent together in the CoinJoin. Any change goes back to {{jar}}.",
+      "summary_jars": "{{coins}} coins ({{total}} sats) from {{jars}} are spent together.",
+      "summary_jars_coinjoin": "{{coins}} coins ({{total}} sats) from {{jars}} are spent together in the CoinJoin.",
+      "summary_excluded_one": "({{count}} coin left out)",
+      "summary_excluded_other": "({{count}} coins left out)",
+      "button_select_coins": "Select UTXOs",
+      "change_to_jar": "Coins of several jars: any change goes to {{jar}}, to this address:",
+      "change_to_jar_coinjoin": "Coins of several jars: your change from this CoinJoin goes to {{jar}}, to this address:",
+      "change_none_sweep": "No change: the chosen coins are sent whole, minus the fees.",
+      "change_address_loading": "Getting the change address…",
+      "change_address_error": "The change address in {{jar}} could not be loaded, so this send is blocked. Try again in a moment.",
+      "coins_dialog_title": "Select UTXOs from the chosen jars",
+      "coins_dialog_subtitle": "Pick the coins this send combines, for example only the ones you most want to consolidate. Nothing gets frozen: the coins you leave out just stay where they are. Frozen coins, fidelity bonds and coins without enough confirmations can't be picked.",
+      "coins_dialog_jar_summary": "{{picked}} of {{eligible}} coins · {{total}} sats",
+      "coins_dialog_all": "All",
+      "coins_dialog_none": "None",
+      "coins_dialog_confirmations": "{{confs}} conf.",
+      "coins_dialog_total": "Selected: {{coins}} coins, {{total}} sats",
+      "coin_block_frozen": "frozen",
+      "coin_block_bond": "fidelity bond",
+      "coin_block_unconfirmed": "not enough confirmations"
     }
   },
   "receive": {

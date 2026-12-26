@@ -75,4 +75,21 @@ describe('useFeatures', () => {
     expect(result.current.features).toBeUndefined()
     expect(result.current.isFeatureEnabled('logs')).toBe(false)
   })
+
+  it('JoinBlaket: the change to Apricot is only on with an engine that advertises it (0.45.0-xbt6)', () => {
+    authStore
+      .getState()
+      .update({ auth: { token: 'token', refresh_token: 'refresh', expiresAt: Date.now() + 1_800_000 } })
+    // an 0.45.0-xbt5 engine
+    mocks.queryData = {
+      features: { logs: true, xbt_multi_jar_direct_send: true, xbt_multi_jar_coinjoin: true, xbt_maker_all_jars: true },
+    }
+    const old = renderHook(() => useFeatures())
+    expect(old.result.current.isFeatureSupported('xbt_multi_jar_direct_send')).toBe(true)
+    expect(old.result.current.isFeatureSupported('xbt_multi_jar_change_address')).toBe(false)
+
+    mocks.queryData = { features: { ...mocks.queryData.features, xbt_multi_jar_change_address: true } }
+    const current = renderHook(() => useFeatures())
+    expect(current.result.current.isFeatureSupported('xbt_multi_jar_change_address')).toBe(true)
+  })
 })

@@ -12,6 +12,7 @@ import { SendPage } from './SendPage'
 import type { SendFormValues } from './types'
 
 const mocks = vi.hoisted(() => ({
+  invalidateQueries: vi.fn(() => Promise.resolve()),
   clearCurrentPaymentAttempt: vi.fn(),
   currentPaymentAttemptPresent: false,
   directSend: vi.fn(),
@@ -84,6 +85,7 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: vi.fn(() => ({
     refetch: mocks.stopCoinjoinRefetch,
   })),
+  useQueryClient: () => ({ invalidateQueries: mocks.invalidateQueries }),
 }))
 
 vi.mock('react-i18next', () => ({
@@ -423,6 +425,10 @@ describe('SendPage', () => {
     expect(mocks.toastSuccess).toHaveBeenCalledWith('send.alert_direct_payment_success_title')
     expect(screen.getByText(/send.alert_payment_successful/u)).toBeInTheDocument()
     expect(mocks.scrollIntoView).toHaveBeenCalled()
+    // JoinBlaket: the jar 0 change address is asked again once a send is over
+    expect(mocks.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['wallet.jmdat', 'xbt-multi-jar-change-address'],
+    })
   })
 
   describe('JoinBlaket: sweep with coins frozen after "Sweep" was clicked', () => {
